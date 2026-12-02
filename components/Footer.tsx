@@ -88,6 +88,13 @@ export function Footer() {
         <div className="wrap flex flex-col gap-1 py-6 text-small text-barnwood md:flex-row md:justify-between">
           <p>© 2026 {business.name}. Women&apos;s boutique in Leonardtown, {business.county}, Maryland.</p>
           {!IS_LIVE && <p>Concept preview by Lee Enterprises Unlimited.</p>}
+          <p>
+            Built and operated by{" "}
+            <a href="https://leeenterprisesunlimited.com" target="_blank" rel="noopener" className="underline underline-offset-4">
+              Lee Enterprises Unlimited
+            </a>
+            .
+          </p>
         </div>
       </div>
     </footer>
