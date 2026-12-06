@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { business, hours, mapsDirectionsUrl } from '@/content/facts';
 import { navLinks } from './nav';
 import { Wordmark } from './Wordmark';
+import { Year } from './Year';
 
 const hourRows = [
   { days: 'Tuesday to Saturday', label: hours[2].label },
@@ -76,7 +77,7 @@ export function Footer() {
       </div>
       <div className="border-t border-pine-raised">
         <div className="wrap flex flex-col gap-1 py-6 type-small text-on-dark-soft lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-          <p>© 2026 {business.name}. Women&apos;s boutique in Leonardtown, {business.county}, {business.state}.</p>
+          <p>© <Year /> {business.name}. Women&apos;s boutique in Leonardtown, {business.county}, {business.state}.</p>
           <p>
             Built and operated by{" "}
             <a href="https://leeenterprisesunlimited.com" target="_blank" rel="noopener" className="underline underline-offset-4">

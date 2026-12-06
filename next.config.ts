@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   devIndicators: false,
+  // The footer year renders as the build year and is corrected in the browser (components/Year.tsx)
+  env: { BUILD_YEAR: String(new Date().getFullYear()) },
   images: {
     formats: ['image/avif', 'image/webp'],
     // Small prints: widths close to the real slots (1x and 2x), so no image is fetched wider than it needs

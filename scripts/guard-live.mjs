@@ -8,6 +8,9 @@ if (process.env.NEXT_PUBLIC_SITE_MODE !== 'live') {
   console.log('guard-live: demo mode, nothing to check.');
   process.exit(0);
 }
+// Share previews and canonicals need the real address; without it they would point at localhost.
+const url = process.env.NEXT_PUBLIC_SITE_URL || '';
+const badUrl = !/^https:\/\//.test(url) || /localhost|127\.0\.0\.1/.test(url);
 const hits = [];
 const walk = (dir) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -23,11 +26,12 @@ const walk = (dir) => {
 ['app', 'components', 'content', 'lib'].forEach(walk);
 const facts = fs.readFileSync('content/facts.ts', 'utf8');
 const drafts = [...facts.matchAll(/\{ id: '(\w+)', what: '([^']+)' \}/g)].map((m) => `${m[1]}: ${m[2]}`);
+if (badUrl) hits.push(`NEXT_PUBLIC_SITE_URL must be the site's https address (now: "${url || 'unset'}").`);
 if (!hits.length && !drafts.length) {
   console.log('guard-live: no DRAFT facts or markers. Live build allowed.');
   process.exit(0);
 }
-const report = `${drafts.length} DRAFT fact(s) Dawn still has to confirm:\n  ${drafts.join('\n  ')}\n${hits.length} DRAFT marker(s) in the code:\n  ${hits.join('\n  ')}`;
+const report = `${drafts.length} DRAFT fact(s) Dawn still has to confirm:\n  ${drafts.join('\n  ')}\n${hits.length} problem(s) in the code or settings:\n  ${hits.join('\n  ')}`;
 if (process.env.ALLOW_DRAFT_IN_LIVE === '1') {
   console.warn(`guard-live: ALLOW_DRAFT_IN_LIVE=1, local QA build only. Never deploy this build.\n${report}`);
   process.exit(0);

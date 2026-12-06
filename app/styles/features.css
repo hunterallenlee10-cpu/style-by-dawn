@@ -160,6 +160,9 @@ html[data-overlay] .mobile-bar {
 html[data-overlay] {
   background-color: #9c9691;
 }
+html[data-menu] {
+  background-color: var(--color-paper);
+}
 
 /* Lookbook rail (BUILD-SPEC 5.2) */
 .rail {

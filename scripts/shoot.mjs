@@ -11,7 +11,8 @@ const out = `screenshots/${process.argv[2] || 'latest'}`;
 const paths = process.argv.slice(3).length ? process.argv.slice(3) : ['/', '/new', '/meet-dawn', '/visit', '/does-not-exist'];
 fs.mkdirSync(out, { recursive: true });
 const name = (p) => (p === '/' ? 'home' : p.slice(1).replace(/\W+/g, '-'));
-const browser = await chromium.launch();
+// Scrollbars hidden, as on phones and trackpad Macs; otherwise every shot shows an empty gutter strip
+const browser = await chromium.launch({ args: ['--hide-scrollbars'] });
 
 async function settle(page) {
   await page.evaluate(async () => {

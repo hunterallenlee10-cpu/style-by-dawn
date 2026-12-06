@@ -23,6 +23,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
     document.documentElement.toggleAttribute('data-overlay', open);
+    document.documentElement.toggleAttribute('data-menu', open);
     document.documentElement.style.overflow = open ? 'hidden' : '';
   }, [open]);
 

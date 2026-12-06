@@ -17,11 +17,14 @@ export function HoursTable() {
           {ORDER.map((i) => {
             const h = hours[i];
             const today = s?.today === i;
+            const live = today && !s?.todayOver; // after closing time the marker goes quiet (BUILD-SPEC 4.11)
             return (
-              <tr key={h.day} className={`border-b border-line ${today ? 'font-semibold' : ''}`} aria-current={today ? 'date' : undefined}>
+              <tr key={h.day} className={`border-b border-line ${live ? 'font-semibold' : ''}`} aria-current={today ? 'date' : undefined}>
                 <th scope="row" className="py-3 pr-4 text-left font-[inherit]">
                   {h.day}
-                  {today ? <span className="type-small ml-2 rounded-pill bg-berry-tint px-2 py-0.5 text-berry-deep">Today</span> : null}
+                  {today ? (
+                    <span className={`type-small ml-2 rounded-pill px-2 py-0.5 font-semibold ${live ? 'bg-berry-tint text-berry-deep' : 'bg-paper-deep text-ink-soft'}`}>Today</span>
+                  ) : null}
                 </th>
                 <td className={`py-3 text-right ${h.open ? '' : 'text-ink-soft'}`}>{h.label}</td>
               </tr>

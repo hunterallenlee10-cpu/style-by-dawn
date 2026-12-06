@@ -43,7 +43,7 @@ export function Hero() {
       </div>
       <p className="wrap type-small mt-3 text-ink-soft lg:hidden">
         <StatusText className="font-semibold text-ink" />
-        <span className="block">Inside {business.marketShort}, {business.address.street}</span>
+        <span className="block max-md:hidden">Inside {business.marketShort}, {business.address.street}</span>
       </p>
     </section>
   );

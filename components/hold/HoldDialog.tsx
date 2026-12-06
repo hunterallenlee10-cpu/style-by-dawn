@@ -242,11 +242,8 @@ export default function HoldDialog({ open, item: initial, onClose }: { open: boo
                       Not sure yet
                     </button>
                   </div>
-                  <p id="day-error" role="alert" className="mt-3 min-h-6 font-semibold text-berry">
-                    {dayError ? 'Pick a day first' : ''}
-                  </p>
                 </fieldset>
-                <label className="mt-2 block">
+                <label className="mt-5 block">
                   <span className="font-semibold">Your first name</span> <span className="type-small text-ink-soft">(optional)</span>
                   <input
                     type="text"
@@ -257,6 +254,10 @@ export default function HoldDialog({ open, item: initial, onClose }: { open: boo
                   />
                 </label>
                 <div className="sticky bottom-0 mt-4 bg-paper pt-3 pb-6">
+                  {/* The error sits with the button, so it is in view wherever the list is scrolled */}
+                  <p id="day-error" role="alert" className="font-semibold text-berry [&:not(:empty)]:pb-2">
+                    {dayError ? 'Pick a day first' : ''}
+                  </p>
                   <button type="button" data-next onClick={proceedFromDay} className="btn btn-primary w-full">
                     See my message
                   </button>

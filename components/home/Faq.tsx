@@ -11,7 +11,7 @@ export const faqs: Faq[] = [
   { q: 'What are your hours?', a: hoursSummary, factual: true },
   {
     q: 'What sizes do you carry?',
-    a: `Sizes change with every delivery. Text Dawn at ${business.phoneDisplay} with the piece you like and she will tell you what is in today.`,
+    a: `Text Dawn at ${business.phoneDisplay} with the piece you like and she will tell you which sizes she has.`,
     factual: false,
   },
   {

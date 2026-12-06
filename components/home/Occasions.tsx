@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react';
+import { ArrowDown, ArrowUp, MessageCircle } from 'lucide-react';
 import { HoldButton } from '@/components/hold/HoldButton';
 import { Print } from '@/components/Print';
 import { SeasonGate } from '@/components/SeasonGate';
@@ -10,8 +10,11 @@ import { OccasionTabs, TabPanel } from './OccasionTabs';
 
 const PRINT_W = 400;
 
+// A piece name inside a sentence: lower case first letter, except names (Merry & Bright, Muk Luks)
+const inSentence = (s: string) => (/^(Merry|Muk)/.test(s) ? s : s[0].toLowerCase() + s.slice(1));
+
 function textLine(o: Occasion) {
-  return smsLink(`Hi Dawn, I saw the ${o.label} look on your website (${o.look.pieces.join(', ').toLowerCase()}). Could you tell me more?`);
+  return smsLink(`Hi Dawn, I saw the ${o.lookName} look on your website (${o.look.pieces.map(inSentence).join(', ')}). Could you tell me more?`);
 }
 
 function LookPrint({ o }: { o: Occasion }) {
@@ -23,10 +26,15 @@ function LookPrint({ o }: { o: Occasion }) {
 // The right column: the look's print, or a link to where the page already shows it (no photo twice)
 function Aside({ o }: { o: Occasion }) {
   if (!o.seeAbove) return <LookPrint o={o} />;
+  const Arrow = o.seeAbove.href === '#stiffany' ? ArrowUp : ArrowDown;
   const link = (
-    <a href={o.seeAbove.href} className="link tap type-lede">
-      {o.seeAbove.label}
-    </a>
+    <div className="flex flex-col justify-between gap-6 rounded-print bg-paper-deep p-6 shadow-print lg:aspect-[4/5] lg:max-w-[418px] lg:p-9">
+      <p className="type-h1 max-w-[12ch]">{o.seeAbove.line}</p>
+      <a href={o.seeAbove.href} className="link tap type-lede gap-2 self-start">
+        {o.seeAbove.label}
+        <Arrow aria-hidden="true" className="size-5" strokeWidth={1.5} />
+      </a>
+    </div>
   );
   // The gifts module leaves after the season; then the holiday panel shows its own print again
   return o.seeAbove.href === '#gifts' ? <SeasonGate fallback={<LookPrint o={o} />}>{link}</SeasonGate> : link;

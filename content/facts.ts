@@ -83,7 +83,7 @@ export const reviews = {
     name: 'Jessica R.', // FB
     date: 'April 2019', // FB
     excerpt:
-      'Dawn actually helped me so much! She helped me pick out some amazing outfits, and showed me different ways to wear the items.', // FB, her first paragraph
+      'Dawn actually helped me so much! She helped me pick out some amazing outfits, and showed me different ways to wear the items.', // FB, the end of her first paragraph (it opens "I met the owner Dawn, and she was wonderful!")
     second: 'The clothes are all superb, amazing, boutique quality, but affordable prices!', // FB, her second paragraph
   },
   delores: { name: "De'Lores R.", date: 'November 2018', quote: 'Great clothes and affordable check her out!' }, // FB

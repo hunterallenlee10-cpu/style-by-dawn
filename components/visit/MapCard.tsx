@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ExternalLink, Map } from 'lucide-react';
+import { ExternalLink, Map, MapPin } from 'lucide-react';
 import { appleMapsUrl, business, mapsEmbedUrl, mapsPlaceUrl } from '@/content/facts';
 
 const icon = { 'aria-hidden': true, className: 'size-4', strokeWidth: 1.5 } as const;
@@ -25,7 +25,7 @@ export function MapCard() {
         </div>
       </div>
       <div className="lg:col-span-7">
-        <div className="aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-line-strong bg-paper">
+        <div className="aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-line-strong bg-paper-deep">
           {show ? (
             <iframe
               title={`Map of ${business.name} at ${business.addressLine}`}
@@ -36,6 +36,8 @@ export function MapCard() {
             />
           ) : (
             <div className="flex size-full flex-col items-center justify-center gap-3 p-4 text-center">
+              <MapPin aria-hidden="true" className="size-8 text-berry" strokeWidth={1.5} />
+              <p className="type-h3">{business.market}</p>
               <button type="button" onClick={() => setShow(true)} className="btn btn-outline btn-sm js-only">
                 <Map {...icon} /> Show the map here
               </button>

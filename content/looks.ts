@@ -15,9 +15,11 @@ export type Occasion = {
   id: OccasionId;
   label: string; // tab and dialog chip
   title: string; // panel title
+  phrase: string; // in a sentence: "pull a few pieces for {phrase}"
+  lookName: string; // in a sentence: "the {lookName} look"
   look: Look; // the look the home panel shows
   // Where the home page already shows this outfit, the panel links there instead of repeating the photo
-  seeAbove?: { href: string; label: string };
+  seeAbove?: { href: string; label: string; line: string };
 };
 
 export const occasions: Occasion[] = [
@@ -25,36 +27,46 @@ export const occasions: Occasion[] = [
     id: 'dinner',
     label: 'Dinner out',
     title: "Stiffany's dinner look",
+    phrase: 'dinner out',
+    lookName: 'dinner',
     look: { photo: '03', pieces: ['Black ribbed midi dress', 'Leopard belt', 'Long cream coat'], note: captions.boots },
-    seeAbove: { href: '#stiffany', label: 'See it on Stiffany, above' },
+    seeAbove: { href: '#stiffany', label: 'See it on Stiffany, above', line: 'Stiffany has it on.' },
   },
   {
     id: 'town',
     label: 'A day in town',
     title: 'Crisp white for a day in town',
+    phrase: 'a day in town',
+    lookName: 'day in town',
     look: { photo: '07', pieces: ['White cinched utility jacket', 'Wide-leg jeans', 'Black tiered dress'] },
   },
   {
     id: 'weekend',
     label: 'Weekend easy',
     title: 'Plaid on the barn wall',
+    phrase: 'an easy weekend',
+    lookName: 'weekend',
     look: { photo: '14', pieces: ['Plaid shacket', 'Rust tank', 'Rust felt hat', 'Jeans'] },
   },
   {
     id: 'holiday',
     label: 'Holiday season',
     title: 'A little Christmas cheer',
+    phrase: 'the holidays',
+    lookName: 'holiday',
     look: {
       photo: '15',
       pieces: ['Merry & Bright snapback', 'Sherpa quarter zip in grey, berry or buffalo check', 'Muk Luks slipper boots'],
       note: captions.snapbacks,
     },
-    seeAbove: { href: '#gifts', label: 'See the gifts, below' },
+    seeAbove: { href: '#gifts', label: 'See the gifts, below', line: 'It is all in the gifts.' },
   },
   {
     id: 'fun',
     label: 'Something fun',
     title: 'A little playful',
+    phrase: 'something fun',
+    lookName: 'fun',
     look: { photo: '18', pieces: ['Pink zebra print tote', 'Black zebra print tote', 'Very wide-leg faded jeans'] },
   },
 ];

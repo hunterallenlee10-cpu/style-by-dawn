@@ -71,7 +71,7 @@ export function StiffanyReveal() {
           </div>
         ) : null}
       </div>
-      <figcaption className="caption mt-3 grid grid-cols-2 gap-4">
+      <figcaption className="caption mt-3 grid grid-cols-2 items-center gap-4">
         <span><b>Step 1:</b> the dress</span>
         <span className="flex flex-wrap items-center gap-x-3">
           {revealed ? <b>Ready to head out</b> : <><b>Step 2:</b> add the coat</>}

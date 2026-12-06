@@ -95,3 +95,16 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
   - The scrollbar gutter takes the backdrop colour while a dialog is open.
 - Kept as the brief asks (explained in the hand-back): demo reserved slots, the default tab, linked Dinner and Holiday panels, five sizes plus Not sure, the dialog wording, the Stiffany auto-reveal, the veil stopping above the watermark, FAQ questions at h3, the footer sign line, review dates as known.
 - After the fixes: home at 375 is 7,454px; demo check 162 of 162. Screenshots in screenshots/phase6, viewed.
+- Review 2 (fresh subagent, same brief plus a fact audit): design 7.5, usability 7.0, creativity 6.5, content 6.0, weighted 7.0. All quotes checked exact. Fixes applied:
+  - Rail captions now say where they lead ("More for a day in town") instead of implying the same outfit.
+  - Dialog step 3: "Pick a day first" sits with the button in the sticky footer, so it is always in view on a phone.
+  - Dinner out and Holiday season panels: the empty right column is now a print-sized type plate ("Stiffany has it on." / "It is all in the gifts.") with the link.
+  - `/visit`: the map box shows a pin and the market name before the map loads; the "Today" tag and bold row go quiet after closing time (BUILD-SPEC 4.11).
+  - Prefilled texts: "the day in town look", "pull a few pieces for an easy weekend"; piece names keep their capitals (Merry & Bright, Muk Luks).
+  - FAQ sizes answer no longer claims "Sizes change with every delivery" (unsourced, mine).
+  - Live guard also refuses a live build without an https `NEXT_PUBLIC_SITE_URL`, so share previews never point at localhost.
+  - Footer year: build year in the HTML, current year in the browser.
+  - Phone first screen: the status line clears the sticky bar (the address moves to md and up there).
+  - Stiffany captions share one centre line. Screenshots hide scrollbars (no gutter strip); the menu's gutter is paper.
+- Kept, with the reason in the hand-back: copy the brief gives word for word (Stiffany line, occasion sub, gifts line, proof strip, "Three steps, one whole look.", door caption, /new h1 and lede), the hold flow and S to XL size chips (brief), the reserved slots (demo only), the sign line "Be your best you!" in the footer (quoted from the sign).
+- Demo check after the fixes: 162 of 162. Screenshots in screenshots/phase6b, viewed.

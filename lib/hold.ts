@@ -26,7 +26,7 @@ export const pieceItem = (id: PhotoId): HoldItem => ({
 export const lookItem = (o: Occasion): HoldItem => ({
   id: `look-${o.id}`,
   label: `${o.label}: ${photos[o.look.photo].caption}`,
-  action: `hold the ${o.label} look (${photos[o.look.photo].phrase})`,
+  action: `hold the ${o.lookName} look (${photos[o.look.photo].phrase})`,
   photo: o.look.photo,
   sized: true,
 });
@@ -43,7 +43,7 @@ export const giftItem: HoldItem = { id: 'gift', label: 'A gift', action: 'hold a
 
 // Step 1 chips, in the order of BUILD-SPEC 4.11
 export const pickerItems: HoldItem[] = [
-  ...occasions.map((o) => ({ id: `occasion-${o.id}`, label: o.label, action: `pull a few pieces for ${o.label.toLowerCase()}`, sized: true })),
+  ...occasions.map((o) => ({ id: `occasion-${o.id}`, label: o.label, action: `pull a few pieces for ${o.phrase}`, sized: true })),
   { id: 'facebook', label: 'Something I saw on Facebook', action: 'hold a piece I saw on your Facebook page', sized: true },
   giftItem,
   { id: 'help', label: 'Not sure yet, help me pick', action: 'help me pick something', sized: true },
