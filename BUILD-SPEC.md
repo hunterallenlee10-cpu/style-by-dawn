@@ -1,353 +1,451 @@
-# Style by Dawn: Claude Code Build Prompt
-
-Paste everything below the line into Claude Code, in an empty folder.
-
----
-
-You are a senior web designer and front-end engineer. Your job is to build an award-level, front-end-only concept website for a real business, **Style by Dawn**, a women's clothing boutique inside Shepherd's Old Field Market on Duke Street in Leonardtown, Maryland. This is a spec demo that Lee Enterprises Unlimited will show to the owner, Dawn. She has no website. Her Google Business Profile literally says "Add website", shows zero Google reviews, and still ranks second in the map pack for "women's boutique Leonardtown MD". Her Instagram link goes to a Linktree with one button. Everything she does lives in Facebook posts: weekly new arrivals styled on a shop mannequin she calls "Stiffany", her own styling notes ("Just add your favorite boots..."), and the odd sale. The new site has to make her say "I need this" in the first five seconds. She will most likely open the link on her phone, so the first phone screen matters more than anything else. It must feel like a warm, editorial boutique magazine that happens to be her shop, not an AI template and not a generic Shopify theme. If you could swap the wordmark and pass it off as another boutique's site, it is not finished.
-
-**Finish the whole build in this session.** Ordinary obstacles (a port in use, a missing browser for screenshots, an image that will not convert, a Lighthouse run that fails) are yours to diagnose and work through. Do not end by listing what is left or offering to continue. The only planned stop is missing photos, as described in section 0.
-
-**First actions, in this order:**
-1. Save this entire prompt, unchanged, as `BUILD-SPEC.md` in the project root.
-2. Write a short `CLAUDE.md`: the stack, the commands (`npm run dev`, `npm run build`, `npm run check`), the rules that never bend (real photos only, invent nothing, no em dashes, demo mode by default), and the line "Re-read the matching part of BUILD-SPEC.md at the start of each phase."
-3. `git init` and make the first commit.
-4. Write `implementation_kickstart.md` (the plan, the design tokens and the checklist from section 9). Commit after every phase from here on.
-
-## 0. Get the assets first
-
-All images live in Hunter's Google Drive folder **"Style by Dawn - Website Demo Assets"**:
-https://drive.google.com/drive/folders/1mCg2N5k4jqUudhlSZ-3fOrToh6NFtRxL
-
-- `photos/` (folder ID `1IdZFnZ5gc0xAJ6Ua4B6iB5dIhYARPsMs`): 21 real photos from the owner's Facebook page. These are the only photos allowed on the site.
-- `reference-brand (look and feel only, not site images)/` (folder ID `1ZSttQONxXgTZuL0zmVcu06-PP_oFhIPe`): her Facebook profile image, a white script "Style By Dawn" set over a pink lily photo. Read it for the wordmark style only. Never put it on the site.
-
-If you have a Google Drive connector, download every file in `photos/` into `public/images/raw/`. If you do not, and `public/images/raw/` is empty, stop and ask Hunter to drop the `photos/` folder there, then continue. Look at every image yourself before you design, so you know what is in each one.
-
-Keep the source files at full size in `public/images/` and let `next/image` serve the right size per screen (see section 6). Do not hand-convert them to one fixed size.
-
-### Photo map (what each file is and where it goes)
-
-Every photo is a phone shot from her Facebook page. Widths run from 853px to 1268px, so **none can fill a 1920px full-bleed hero, and none may be stretched past its native size.** The two widest (`01`, `02`, 1268x952) can run full-width on a phone and as a contained or half-width image on desktop. Everything else lives in cards, the hanger rail, split layouts and collages. Most photos carry her own "STYLE by Dawn" watermark in a bottom corner. That is hers and is fine to show; never crop it in half (crop it fully out or leave it fully in), and put "unwatermarked originals" on the ask-the-owner list.
-
-| File | Size | What it shows | Use it for |
-|---|---|---|---|
-| `01-STOREFRONT-sage-style-by-dawn-sign-BEST` | 1268x952 | **The shop itself**, inside Shepherd's Old Field Market. Sage sign with script "Style By Dawn" and "Be your best you!", string lights, barnwood beams, pink walls, overalls and star prints in the windows, brick walkway | **Hero "find us" card, /visit hero, OG image. The trust photo** |
-| `02-storefront-sign-alt-angle` | 1268x952 | Same storefront, closer angle, door open to the pink interior | /meet-dawn header. A faint figure behind the glass on the far left: crop the left 15% |
-| `03-stiffany-black-ribbed-dress-then-cream-coat-diptych` | 1092x1092 | Two panels: Stiffany in a black ribbed midi dress with leopard belt, then the same look with a long cream coat | **Styler "Dinner out" look**, Stiffany's Look of the Week |
-| `04-stiffany-taupe-ribbed-dress-cream-coat` | 967x1211 | Stiffany in a taupe ribbed midi, leopard belt, cream coat. Star tote and a "You glow girl" sign behind | **Hero rail hanger 1**, Styler "A day in town" |
-| `05-three-fall-looks-at-shop-door-sign` | 907x1211 | Three mannequins at the shop door under the sign: leopard overalls with cream hat, olive long vest over florals, sherpa jacket with wide-leg jeans and a woven tote | Hero rail hanger 3, Styler "Weekend easy", /visit |
-| `06-pink-plaid-shacket-mannequin-at-sign` | 1092x1092 | Pink plaid shacket and taupe wide-brim hat, blue zigzag cardigan beside it, sign above | Hero rail hanger 2, /new |
-| `07-white-utility-jacket-and-black-dress` | 967x1211 | White cinched utility jacket with wide-leg jeans beside a black tiered dress and crossbody | Hero rail hanger 5, /new |
-| `08-taupe-cardigan-crossbody-wide-leg-jeans` | 967x1211 | Taupe cropped cardigan, tan leather crossbody with printed panel, sailor-pocket wide-leg jeans | Hero rail hanger 4, Styler "A day in town" |
-| `09-green-cardigan-velvet-witch-hat` | 967x1211 | Green button cardigan on a form wearing a purple velvet witch hat | Styler "Something fun", /meet-dawn personality strip |
-| `10-cable-cardigan-window-velvet-hat` | 853x1211 | Cream and caramel cable cardigan with crossbody in the shop window, glass reflections | Collage tile only, small |
-| `11-window-aztec-maxi-and-denim-jacket` | 1092x1092 | Shop window: aztec striped maxi with denim jacket and rust hat, white denim jacket over plaid dress | Styler "Weekend easy", /new |
-| `12-merry-and-bright-snapback-caps` | 1092x1092 | Three holiday snapbacks: "Merry & Bright" with red polka dot brim, "MERRY" with buffalo plaid brim, "Merry & Bright" with green stripe brim | **Holiday band**, Styler "Holiday season" |
-| `13-250-years-of-freedom-tee-star-hat` | 967x1211 | "250 Years of Freedom 1776 - 2026" tee on a form with a star sun hat | Styler "Something fun", /new graphic tees |
-| `14-plaid-shackets-rust-hat-wall` | 1092x1092 | Two plaid shackets and a rust tank on a barnwood wall, rust felt hat, jeans below | /new jackets, Styler "Weekend easy" |
-| `15-sherpa-quarter-zips-buffalo-check-backpacks` | 1092x1092 | Grey, berry and buffalo check sherpa quarter zips over four buffalo check sherpa backpacks | Holiday band, Styler "Holiday season", /new cozy |
-| `16-muk-luks-slipper-boots` | 1092x1092 | Fair isle knit slipper boots with sherpa cuffs, Muk Luks tags | Holiday band, /new cozy |
-| `17-olive-vest-floral-top-closeup` | 1092x1092 | Close-up: olive quilted vest over a dark floral top | Texture tile on /new |
-| `18-zebra-totes-wide-leg-jeans` | 1092x1092 | Pink and black zebra totes beside very wide-leg faded jeans | Styler "Something fun", /new bags and denim |
-| `19-denim-table-graphic-tees-wall` | 874x874 | Barnwood and galvanised denim table, graphic tees and caps on the wall | /visit interior, /new denim |
-| `20-denim-stack-closeup` | 874x874 | Close stack of jeans, back pockets and tags | /new denim texture |
-| `21-blue-embroidered-crossbody-bag` | 966x1211 | Navy canvas bag with white embroidered pattern and leather straps on barnwood | /new bags |
-
-**Never generate, fetch or use stock or AI images.** They make a real business look fake, and Dawn would spot a stranger's sweater on her own site instantly. There is **no photo of Dawn herself** and no unwatermarked logo file. Where a portrait belongs (/meet-dawn), use a clean labelled placeholder in the design system: "Photo: Dawn in the shop, from Style by Dawn". Never use the lily image.
-
-No customers, children or licence plates appear in these photos. Other vendors' signs (a "Vinrella" umbrella sign in `06` and `10`) are background only: never mention them.
-
-## 1. Business facts (use only these, invent nothing)
-
-Put every fact in one file, `lib/business.ts`, with the source in a comment beside each.
-
-- **Name:** Style by Dawn. Her sign sets "Style" in a large script with "By Dawn" small beneath; in body copy write "Style by Dawn".
-- **Owner:** Dawn Campbell (The BayNet, March 2026). Use "Dawn" in copy.
-- **Location:** 22725 Duke Street, Leonardtown, MD 20650, inside Shepherd's Old Field Market (Google lists her as "Located in: Shepherd's Old Field Market"; her posts say "just about a block off the square").
-- **Hours (Google profile and her Facebook post, Nov 2026):** Tuesday to Saturday 10 AM to 7 PM, Sunday 11 AM to 5 PM, Monday closed.
-- **Main search phrase:** "women's boutique Leonardtown MD". Variations: "women's clothing store Leonardtown", "boutique in St. Mary's County MD", "Shepherd's Old Field Market boutique". Name, address and phone must appear exactly as written here everywhere on the site.
-- **Phone (call or text):** (301) 461-3147, listed as her mobile on Facebook. Use `tel:+13014613147` and `sms:+13014613147`. `// DRAFT: confirm. Google and Yelp list (301) 481-7914`
-- **Email:** mystylebydawn@gmail.com
-- **Links:** Facebook facebook.com/shopstylebydawn (about 1K followers). Instagram @style_by_dawn.
-- **History, in her words (The BayNet, March 2026):** "I have had boutique businesses in Leonardtown at SOF Market since SOF opened in 2016." She grew up in St. Mary's County. Write it as: "Dawn has run boutiques at Shepherd's Old Field Market since it opened in 2016."
-- **What she sells (from her own photos and posts only):** women's tops, sweaters and cardigans, dresses, jackets and shackets, vests, denim (wide-leg, flare, overalls), graphic tees (including "250 Years of Freedom" tees for America's 250th), hats (wide-brim felt, sun hats, holiday snapback caps), bags (crossbodies, totes, sherpa backpacks), sherpa quarter zips, slipper boots, belts and accessories. Sizes she has posted: S/M and L/XL on one dress, "Small to Large" on a cardigan. Do not list other sizes.
-- **Brands named in her posts:** Artemis Vintage (jeans), Myra (leather bag), Muk Luks (visible on slipper tags). No others.
-- **How she works (the differentiator):** she styles every new piece into a full look and tells you how to wear it. Her captions, word for word, are the copy:
-  - "Just add your favorite boots for an effortlessly polished outfit, perfect for dinner out or a day in town!"
-  - "Pair it with tall brown boots and a coordinating handbag for a fresh fall look, or dress it up with heels and gold jewelry for dinner out!"
-  - "Super soft and perfect for Fall, this super soft cropped cardi pairs perfectly with your favorite jeans or skirt!"
-  - "Gear up for Fall with the basics! Check out this wool blend cardi, perfect in this neutral taupe color! Jeans by Artemis Vintage, and leather Myra bag to finish off the look!"
-  - "These newly added snapbacks are giving your favorite jeans and sweatshirt a little Christmas cheer!"
-  - A real Facebook review confirms it in person (below).
-- **Stiffany:** the shop mannequin. Dawn writes posts in her voice: "Stiffany is ready to head out in style!", "Stiffany is mixing it up..." Use her by name.
-- **Her own lines you can reuse:** "Be your best you!" (on her shop sign). "Women's fashion at affordable prices to help you feel fabulous every day!" (Facebook bio). "Helping you feel your best every day" (Instagram bio). "Find your next favorite outfit!" "Shop small."
-- **Reviews (Facebook recommendations, the only reviews that exist; Google shows none):**
-  - Jessica R., via Facebook, April 2019: "I met the owner Dawn, and she was wonderful! I'm not good at shopping, and have lost some weight recently, so I was lost. Dawn actually helped me so much! She helped me pick out some amazing outfits, and showed me different ways to wear the items." and "The clothes are all superb, amazing, boutique quality, but affordable prices!"
-  - De'Lores R., via Facebook, November 2018: "Great clothes and affordable check her out!"
-  - AnnMarie A., via Facebook: "Beautiful Apparel! Friendly Customer Service!" `// DRAFT: confirm date on Facebook`
-- **Second shop (DRAFT, confirm whether she wants it on this site):** Style House on Park Avenue, inside The Inn at Leonardtown, 41655 Park Avenue, Leonardtown. Opened with a ribbon cutting in March 2026. A coastal-inspired boutique for women and men. Her posts call it "open 24/7 for your shopping pleasure" `// DRAFT: confirm`.
-- **Promo:** none current. Her recent posts ran single-day "20% off storewide" sales. Do not show a promo. The holiday band (section 4) carries no discount.
-- **Conflicts to leave off:** (301) 481-7914 (Google and Yelp). A separate "Dawn's Style" Facebook page. A candy display ("Classic Candy & Snack Co.") she posted is another market vendor's, not hers. Add all three to the confirm list.
-- **Do not claim:** star ratings, review counts, "best boutique", "#1", years in business beyond the 2016 quote, size ranges beyond those listed, plus sizes, alterations, gift wrapping, gift cards, online ordering, shipping, holds or reservations as a policy, free styling appointments, brand names beyond those listed, any prices, or "women of all ages".
-
-## 2. The ONE goal
-
-Every visitor action leads to **"Hold it for me"**. That button opens the **Hold Request** (section 5), which ends by texting Dawn the piece, size and the day the shopper will stop in. Calling and getting directions are the always-visible second paths, because boutique shoppers either ask about sizes or just come in. Primary action rationale: this is a walk-in store with no online shop, so the online job is to turn "I like that" into a named visit. No newsletter, no email capture, no cart.
-
-`// DRAFT: confirm Dawn is happy to hold pieces for a day or two. If not, the same flow becomes "Ask Dawn about this" with no other change.`
-
-## 3. Design direction: "Sage Sign, Blush Walls"
-
-The feel: stepping off Duke Street into her shop. Warm linen light, the mint sage of her hand-lettered sign, the blush pink of her walls, honey barnwood and string lights. Editorial and calm like a premium label's lookbook, but friendly and local, because Dawn is the one who will help you. Emphatically not dark, not neon, not a beige template, not pink-overload.
+# Build spec: Style by Dawn upgrade (style-by-dawn.vercel.app)
 
-**Palette (designed from her sign, walls and wood; all tokens in OKLCH in the `@theme` block, with the hex beside each):**
+## 0. What this is
 
-| Role | Hex | Name | Where it comes from / where it goes |
-|---|---|---|---|
-| Background | `#FAF6F0` | Linen | Off-white tinted warm. About 60% of the page |
-| Surface | `#F3E7E3` | Petal | Blush-tinted cards and the rail backdrop. Drawn from her pink walls |
-| Band | `#DCE5DD` | Sign Sage | A lighter tint of her sign `#B8CABD` (sampled from photo `01`). Section rhythm bands, about 25% |
-| Sign | `#B8CABD` | Sign Mint | Sampled from the sign itself. Wordmark plate, dividers, focus halo |
-| Primary | `#9B4555` | Rosewood | Deepened from her blush walls and lily logo pinks. Only the primary button, active states, the styler's selected chip, key small details. About 10% |
-| Primary hover | `#7F3343` | Deep Rosewood | |
-| Deep sage | `#3F5747` | Shop Green | Links in body copy, the "Dawn's note" label |
-| Text | `#2A211E` | Espresso | Off-black, warm |
-| Muted text | `#6A5A54` | Barnwood Grey | |
-| Border | `#E5D8D0` | Seam | 1px borders |
-| Wood | `#785450` | Barnwood | The hanger rail rod and hooks only (sampled from her beams) |
-| Success / error | `#3F6B4F` / `#A3322F` | | Form states only |
+You are upgrading an existing Next.js demo site, already deployed on Vercel at https://style-by-dawn.vercel.app/ with four pages: `/`, `/new`, `/meet-dawn`, `/visit`. This is a refinement of the code in this repo, not a rebuild. Keep what works (routing, the hold request flow, the demo noindex setup, the facts already in the content files). Rebuild any section named below as weak.
 
-Text on the primary button is Linen `#FFF9F5`.
+The business: Style by Dawn, a women's boutique inside Shepherd's Old Field Market (SOF Market), 22725 Duke Street, Leonardtown, MD 20650. Owner: Dawn. Phone and text: (301) 461-3147. Email: mystylebydawn@gmail.com. Facebook: /shopstylebydawn. Hours: Tuesday to Saturday 10 AM to 7 PM, Sunday 11 AM to 5 PM, Monday closed. Dawn has run boutiques at SOF Market since it opened in 2016. Her mannequin is named Stiffany. Tagline: "Be your best you." Her stated aim: "Women's fashion at affordable prices to help you feel fabulous every day!" A second shop, Style House on Park Avenue, is mentioned in the current FAQ and Meet Dawn page.
 
-Contrast, checked: Espresso on Linen 14.6:1, on Petal 13.0:1, on Sign Sage 12.2:1. Barnwood Grey on Linen 6.1:1, on Petal 5.4:1, on Sign Sage 5.1:1. Linen on Rosewood 6.0:1, on Deep Rosewood 8.2:1. Rosewood on Linen 5.8:1. Shop Green on Linen 7.3:1. All pass AA for body text. No pure black, no pure white anywhere.
+These are the only confirmed facts. Anything else already in the repo (for example "Dawn grew up in St. Mary's County", the Instagram link, the piece names, the "a block off the square" line) must trace to a source noted in the facts file. If you cannot find its source in the repo, mark it DRAFT in the facts file so the live build blocks on it. Never invent reviews, ratings, prices, sizes, dates or history.
 
-This palette is different from what local boutiques use (white templates, hot pink, or black) and matches the newest premium boutique sites: warm off-white, one restrained accent, generous space. Test it against her photos (warm wood, pinks, denim blue): the Rosewood accent must never sit directly on a photo; put it on Linen or Petal. If any photo looks cold next to Linen, add no filter; adjust the surrounding surface to Petal instead.
+## 1. Diagnosis (ranked) and the target feeling
 
-**Palette board first:** Phase 1 renders `/palette-board` (excluded from the sitemap and noindexed in both modes): every swatch with its name, a primary button, a card, a paragraph of body text, a "Dawn's note" block and photo `01`. Screenshot it, look at it, and fix anything muddy or harsh before building pages. Delete the route before the final build.
+What holds the current site back, worst first:
 
-**Type (2 families, `next/font/google`, `display: swap`):**
-- Display: **Libre Caslon Display** (400). A classic editorial serif, the same family of feeling as the best fashion lookbooks. Headlines, Stiffany's name, the styler's occasion titles.
-- Body: **Instrument Sans** (variable, 400 to 600). Body, buttons, labels, tracked uppercase micro labels (letter-spacing 0.14em, 0.75rem).
-- **Wordmark:** her sign is a flowing script "Style" over a small "By Dawn". Recreate it as an inline SVG: at build time, a one-off script (`scripts/make-wordmark.mjs`) uses `opentype.js` to convert the word "Style" set in the Google font **Allura** into SVG paths, and sets "BY DAWN" beneath in Libre Caslon Display capitals at 0.22em tracking. Commit the resulting SVG as `components/Wordmark.tsx`. Allura is never loaded at runtime, so the two-font limit holds. `// DRAFT: swap for her real logo file when she sends it`
-- **Type scale (named steps, each a `clamp()` with rem bounds):** label `clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem)`; body `clamp(1rem, 0.97rem + 0.15vw, 1.0625rem)`, line height 1.6; lead `clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem)`; h3 `clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem)`; h2 `clamp(2rem, 1.6rem + 1.8vw, 3.25rem)`; h1 `clamp(2.75rem, 2rem + 3.6vw, 5.5rem)`, line height 1.0; display (Stiffany headline) `clamp(3rem, 2.2rem + 4vw, 6.5rem)`, line height 0.95. Text blocks max 66ch. Check: the longest word in the hero headline fits at 375px.
-
-**Material:** "Hangtag". Cards are Petal with a 1px Seam border, 6px radius, and a small punched-hole circle (8px, Linen, inset 1px Seam ring) at top centre, like a boutique price tag. Product captions sit on a narrow tag-shaped label (rectangle with clipped top corners). No drop shadows except one very soft shadow under hanging cards on the rail (`0 18px 30px -18px rgb(42 33 30 / 0.35)`).
-
-**Spacing:** 8px grid. Section padding 112 to 128px desktop, 72px mobile. Generous white space is part of the look.
-
-**Icons:** `lucide-react` for interface icons, 1.5 stroke. Social icons (Facebook, Instagram) are inline SVGs from Simple Icons. No emoji.
-
-**Motion (2 signature places, both on the home page):** the hero **"Rail"** and the **"Where are you headed?"** styler. Plus the free polish tier: scroll-triggered fade-up reveals in plain CSS (inside `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`) and View Transitions between pages. No loading intro, no custom cursor, no scroll-jacking, no smooth-scroll library. Respect `prefers-reduced-motion` everywhere.
-
-**Layout variety:** split hero with the rail; a full-width Sign Sage band for Stiffany; the styler as a two-column studio; an asymmetric bento for "New this week"; a quote band for the review; Petal cards for Visit. Never four identical cards in a row.
+1. Photos are shown bigger than they are. The sources are Facebook sized (264x330, 264x264, 264x352, 437x328, 448x448) with Dawn's watermark, and they render at 250 to 567 CSS pixels, so the clothes look soft. The layout was designed for large photography that does not exist.
+2. The hero reads as a mock-up. A pink panel, a drawn rod and clip-art hangers, cards cut off at the edge. On a phone the first screen is mostly text; the clothes start low or below the fold.
+3. One pattern repeated eleven times. Uppercase eyebrow label, serif heading, polaroid card with a pin dot and a caption pill, on alternating blush, off-white and sage bands. Nothing has more weight than anything else, and heading sizes are inconsistent (the Stiffany heading is roughly three times the "Since 2016" heading).
+4. Dead space and misalignment. Empty half screens under the occasion buttons, the gifts collage, the closing band and on `/visit`. The occasion photo starts below its heading; on mobile it sits on a different left edge than the text.
+5. The same three photos repeat. The storefront appears four times, the Stiffany dress and coat photo three times, the sherpa wall three times. The shop looks smaller than it is.
+6. Visible unfinished parts. A dashed PLACEHOLDER box for Google reviews, a PLACEHOLDER box for Dawn's photo, a hand-drawn fake map.
+7. Mobile chrome fights the content. A back-to-top circle floats over photos directly above the sticky bar; together they cover about 120px. The occasion pill row touches the left screen edge and clips "Weekend easy".
+8. Small glitches that cost trust. The modal jumps height between steps and its progress bar does not match "Step 1 of 3". `/visit` marks Sunday as "Today" in berry after closing time. Some content is faded out until scrolled (a review quote sits at low opacity; a blank band shows above gifts on mobile).
+9. The display serif is used at text sizes. Libre Caslon Display has hairline strokes; at 17 to 20px (quotes, FAQ questions, "Since 2016") it looks thin and grey.
+10. Claims the site cannot keep and stiff SEO copy. "New this week" and "Look of the week" sit on static content (a 1776 to 2026 freedom tee is listed as new in December). Inner page h1s read like title tags ("Meet Dawn, owner of Style by Dawn in Leonardtown" over four lines). The header logo is a raster rectangle while the footer has a clean script wordmark.
 
-**What the best sites in this niche do (patterns, in our own words):**
-1. Warm off-white base with one restrained accent and a serif display face, because it reads premium without feeling cold.
-2. A dated "this week" line in the hero instead of an evergreen slogan, because it proves the shop is alive and gives a reason to come back.
-3. The owner is a visible person (founder story, her own picks), because boutique buyers buy from people.
-4. Local winners put address, call, text, hours and a Google link together near the top, because that is the decision a walk-in shopper is making.
-5. Shop by occasion helps undecided shoppers more than shop by category.
-6. The newest builds use editorial split heroes, scroll-revealed images in plain CSS, separate phone and desktop crops, and large variable serif type clamped hard on phones.
-- **Dated patterns to avoid:** auto-rotating hero carousels, stacked announcement bars, Instagram embed widgets, mega-menus on a small catalogue, sold-out items at the top.
-- **Where they are all weak, and this site wins:** nobody answers "what do I wear to this?" (the styler does, with Dawn's own looks and words); store and clothes are shown separately (the rail hangs her looks inside her shop's world); no personality (Stiffany); contact is generic (text Dawn to hold a piece in your size).
+Target feeling: a Leonardtown boutique site that makes Dawn say "I need this" within five seconds. It should feel like a small printed lookbook she made herself: editorial, warm, a little playful, unmistakably her shop (sage sign, barn wood walls, string lights, Stiffany at the front). Clothes on the first screen of every device. Nothing looks unfinished.
 
-**Things only this business has (all required):**
-- Stiffany, by name, with her real looks (`03`, `04`).
-- Dawn's own styling captions as "Dawn's note" copy, quoted, never rewritten.
-- The sage sign, "Be your best you!", as the hero headline and the wordmark plate colour.
-- Shepherd's Old Field Market, Duke Street, "a block off the square", and "since SOF opened in 2016".
-- The "250 Years of Freedom 1776 - 2026" tee and her Merry & Bright snapbacks (her current, seasonal, local stock).
-- Jessica R.'s real review about Dawn helping her pick outfits.
-
-## 4. Page structure (compact multi-page: 4 pages)
-
-Site map: `/` (home), `/new` (New this week), `/meet-dawn`, `/visit` (visit and contact). `/contact` permanently redirects to `/visit#contact`. Why four: the top boutique sites all separate new arrivals, the founder story and the visit details, and she has real material for each; anything more would be thin.
-
-Every page has one job, its own search phrase, the same primary button and the same footer.
-
-**Nav (sticky, slim, Linen at 92% with backdrop blur):** wordmark left (links home). Links: New this week, Meet Dawn, Visit. Right: "Get directions" text link with a map-pin icon and the "Hold it for me" button. Mobile: a burger opens a full-screen Petal sheet with big tap targets, and a sticky bottom bar on mobile only: [Directions] [Text Dawn] [Hold it for me]. The sticky bar must never cover the element that has keyboard focus (add `scroll-padding-bottom` equal to its height).
-
-### Home `/`
-
-**1. Hero (the best section on the site):**
-- Desktop: split. Left 5/12 on Linen: copy. Right 7/12: the Rail on a Petal panel with a soft barnwood rod across the top.
-- **Signature motion, "The Rail":** a horizontal wooden rod (Barnwood `#785450`, 6px, rounded ends, drawn in SVG with two small wall brackets) spans the panel. Five portrait hanger cards hang from it: `04`, `06`, `05`, `08`, `07`. Each card has an SVG hanger hook at top (Barnwood stroke) and a hangtag label below the photo with the look name ("A day in town", "Pink plaid weather", "Fall at the door", "Easy taupe", "Crisp white jacket"). On load, the cards slide in from the right along the rod, staggered 80ms, and settle with a small pendulum sway (rotate from 3deg to 0 around the hook point, one damped swing, about 900ms total), plays once. After that the rail is a scroll-snap row: drag or swipe to browse, two round arrow buttons, and Left and Right arrow keys when focused. Hovering a card lifts it 4px and swings it 1deg. Tapping a card opens the styler (section 3 below) scrolled into view with that look selected. Built with CSS transforms only (no layout properties), so no layout shift. Reduced motion: cards are simply in place, no sway. The rail and the styler are the only components that load the `motion` library, and only if you need it; plain CSS keyframes are preferred.
-- Eyebrow + headline are the single `<h1>`: small span "Women's boutique in Leonardtown, MD" (tracked uppercase label), large span **"Be your best you."** (her sign) in Libre Caslon Display.
-- Dated line under the h1, Shop Green label style: "New this week: holiday snapbacks, sherpa and Stiffany's dinner look." `// DRAFT: Hunter or Dawn updates this weekly from lib/business.ts`
-- Sub (lead size): "Women's fashion at affordable prices, styled by Dawn herself, inside Shepherd's Old Field Market on Duke Street."
-- Buttons: "Hold it for me" (Rosewood) and "Get directions" (ghost, opens Google Maps directions to the address in a new tab).
-- Under the buttons, three quick facts with small icons: "Open Tue to Sun" | "Inside SOF Market, Duke St" | "Text Dawn (301) 461-3147".
-- **On a 375px screen:** nav, eyebrow, headline, dated line, sub, both buttons. The top of the rail (hooks and the first card's top third) peeks in at the bottom edge to invite a scroll. Headline and primary button must be visible without scrolling. The rail becomes a full-width swipe row with the first card at 78% width so the next one peeks.
+## 2. Finish the whole build in this session
 
-**2. Proof strip (inside the first two phone screens):** a Petal band with three parts side by side (stacked on phone): photo `01` in a hangtag frame with the caption "Find us inside Shepherd's Old Field Market, a block off the square"; the line "Dawn has run boutiques at SOF Market since it opened in 2016."; and Jessica R.'s review excerpt ("Dawn actually helped me so much! She helped me pick out some amazing outfits, and showed me different ways to wear the items.") with "Jessica R., via Facebook, April 2019" and a link "Read it on Facebook" to the reviews tab. Plain text, no stars.
+Do all of it now. Ordinary obstacles (a failing build, a type error, a missing package, a layout that does not work at one width) are yours to solve. Do not end by listing leftovers. Stop to ask only if an action would be destructive, would need credentials, or would need a business fact you do not have (then mark it DRAFT and continue).
 
-**3. Where are you headed? (the show-stopper):** headline "Where are you headed?" Sub: "Pick the plan. Dawn already put the outfit together." A two-column studio on desktop (left: the occasion chips and Dawn's note, right: the look), stacked on phone (chips become a horizontal scroll-snap row).
-- Occasion chips (pill buttons, `role="radiogroup"`, arrow keys move between them): **Dinner out**, **A day in town**, **Weekend easy**, **Holiday season**, **Something fun**.
-- Each occasion shows 1 to 3 real looks as a stacked deck; the top card is large, the others fan behind it rotated 2 to 4deg. A "Next look" button and swipe deal the next card to the front (300ms, transform only).
-  - Dinner out: `03`. Dawn's note: "Just add your favorite boots for an effortlessly polished outfit, perfect for dinner out or a day in town!" Pieces: black ribbed midi dress, leopard belt, long cream coat.
-  - A day in town: `04`, `08`. Notes: `04` uses the same caption as above; `08` uses "Gear up for Fall with the basics! Check out this wool blend cardi, perfect in this neutral taupe color! Jeans by Artemis Vintage, and leather Myra bag to finish off the look!" `// DRAFT: confirm this caption belongs to photo 08`
-  - Weekend easy: `05`, `11`, `14`. No caption exists: show pieces only, from the photo map ("Leopard overalls, cream hat", and so on). No invented note.
-  - Holiday season: `12`, `15`, `16`. Note on `12`: "These newly added snapbacks are giving your favorite jeans and sweatshirt a little Christmas cheer!"
-  - Something fun: `09`, `13`, `18`. Pieces only.
-- "Dawn's note" is a Shop Green label above an Espresso quote in Libre Caslon Display at lead size, attributed "From Dawn's Facebook posts".
-- Buttons under the look: "Hold this look for me" (primary, opens the Hold Request with the look pre-filled) and "Text Dawn about it" (ghost, `sms:` with "Hi Dawn! I saw the [look] on your website. Do you have it in my size?").
-- On first scroll into view it auto-selects "Dinner out" and deals once. Works with mouse, touch and keyboard. Ungated: no form in front of it.
-- **Fallback:** if the deck animation fights you, ship static tabs with a single large image per look and the same notes and buttons.
+First actions, in order:
 
-**4. Stiffany's look of the week (full-width Sign Sage band):** huge display headline "Meet Stiffany." Copy: "She lives at the front of the shop and gets dressed before anyone else. This week:" then the two panels of `03` side by side (it is already a diptych; show it whole) with hangtags "Step 1: the dress" and "Step 2: add the coat". A line from Dawn's post: "Stiffany is ready to head out in style!" Button: "Hold Stiffany's look".
+1. Save this entire prompt as `BUILD-SPEC.md` in the repo root.
+2. Write a short `CLAUDE.md` (under 40 lines): project purpose, commands, the demo and live switch, the photo size rule, the facts file path, "no em dashes or double hyphens in copy", "real facts and real photos only".
+3. Make sure git is initialised and the tree is clean; commit the starting state as "baseline before upgrade".
+4. Write `implementation_kickstart.md`: the phases from section 10 as checkboxes. Tick them as you go and commit after each phase.
+5. Print installed versions of Node, Next.js, React, Tailwind and the motion library. If the repo is already on Next.js 16, React 19 and Tailwind 4, leave it. If not, upgrade to current stable and handle the breaking changes: route `params` and `searchParams` are async and must be awaited; `middleware.ts` becomes `proxy.ts`; `next lint` is gone, so run ESLint directly with a flat config; Tailwind 4 defines tokens in CSS with `@theme` instead of a JS config. Run the build after the upgrade before touching design.
+6. Read the existing content and facts files, the hold modal, the header, the layout and `next.config`. Find the existing demo and live switch and reuse it (if none exists as one variable, create `SITE_MODE` with values `demo` and `live`, default `demo`).
+7. Run a script that prints every image in the repo with its natural width and height. Save the result as `content/photo-manifest.json`. Every layout decision about photos below depends on these numbers.
 
-**5. New this week (bento preview):** headline "New on the racks." Asymmetric bento of 6 tiles: `12` (large), `13`, `14`, `15`, `18`, `21`. Each tile has a hangtag caption from the photo map and opens the Hold Request with that piece pre-filled. Link below: "See everything new this week" to `/new`.
+## 3. Art direction: "String Lights on Duke Street"
 
-**6. The holiday band (seasonal, DRAFT):** Petal band, split. Left: `15` and `16` as an overlapping pair. Right: "Gifts she'll actually wear." "Sherpa quarter zips, buffalo check backpacks, slipper boots and Merry & Bright caps, all at the shop now." Button "Hold a gift for me". `// DRAFT: seasonal copy, swap after the holidays`
+A printed lookbook on warm paper. Dawn's sage sign and script wordmark stay the brand anchors. Berry stays the one action colour. Two things are new: a deep pine green that gives the page one dark, evening moment (closing band and footer, like the shop lit up under its string lights), and a tiny bulb amber used only on that dark surface. Blush is demoted from a band colour to an occasional tint. Photos are treated as small prints laid on the page at their true size, never as big hero imagery.
 
-**7. Reviews (quote band):** the three real Facebook recommendations as plain attributed text, Jessica R.'s first and largest, each with its source and date. A link "See all recommendations on Facebook". Below them, one empty labelled card: "Your Google reviews go here." No names, no stars, no quotes in it. Never invent a review. Live mode blocks the build while this placeholder exists unless real Google reviews have replaced it.
+### 3.1 Colour tokens (define in `@theme` as OKLCH with the hex in a comment)
 
-**8. FAQ (accordion, 6 questions, answers only from section 1):**
-- Where is Style by Dawn? Inside Shepherd's Old Field Market at 22725 Duke Street, Leonardtown, MD 20650, about a block off the square.
-- What are your hours? Tuesday to Saturday 10 AM to 7 PM, Sunday 11 AM to 5 PM. Closed Monday.
-- What sizes do you carry? Sizes change with every delivery. Text Dawn at (301) 461-3147 with the piece you like and she will tell you what is in.
-- Can I shop online? Not yet. Everything is in the shop, and you can text Dawn to ask about a piece first.
-- What does it cost? Dawn keeps her prices affordable. Ask about any piece by text. (Pricing block below stays off.)
-- Do you have a second shop? `// DRAFT` Yes, Style House on Park Avenue, inside The Inn at Leonardtown.
+| Role token | Hex | OKLCH | Use |
+|:-|:-|:-|:-|
+| paper | #FAF6F0 | oklch(97.5% 0.009 78) | page background, theme-color |
+| paper-deep | #F2EADF | oklch(94.0% 0.017 76) | cards, photo mats, alternate surface |
+| blush | #F1E3DF | oklch(92.6% 0.016 37) | one tinted surface at most per page |
+| sage-tint | #DDE6DC | oklch(91.5% 0.016 143) | one soft band per page (Stiffany) |
+| sage-plaque | #B7CBB9 | oklch(82.2% 0.033 148) | logo plaque colour, small accents |
+| sage-ink | #3D5846 | oklch(43.3% 0.044 155) | labels, links on light, icons |
+| pine | #22332A | oklch(30.3% 0.028 161) | closing band and footer background |
+| pine-raised | #2E4337 | oklch(36.1% 0.034 159) | cards on pine |
+| berry | #8E3A4E | oklch(46.8% 0.115 8) | primary button, active state |
+| berry-deep | #732A3D | oklch(39.7% 0.104 7) | hover, pressed, focus ring on light |
+| berry-tint | #F5E4E5 | oklch(93.3% 0.019 13) | selected chip background |
+| ink | #2A211D | oklch(25.7% 0.016 45) | headings and body text |
+| ink-soft | #5C4F48 | oklch(43.8% 0.021 50) | secondary text, captions |
+| line | #E0D5C8 | oklch(87.8% 0.021 72) | decorative hairlines only |
+| line-strong | #8A7B70 | oklch(59.3% 0.025 59) | input and chip borders (must reach 3:1) |
+| on-dark-soft | #C9D6CB | oklch(86.3% 0.021 150) | secondary text on pine |
+| bulb | #EDB95A | oklch(81.5% 0.127 80) | accents and focus ring on pine only |
 
-**9. Final call-to-action band:** photo `02` (cropped as noted) contained at the right on desktop, Linen panel left: "See it on Stiffany. Try it on with Dawn." Buttons "Hold it for me" and "Get directions".
+No pure black or white anywhere; all neutrals carry a warm or sage tint. Proportions on any full page: about 62% paper, 14% paper-deep and sage-tint together, 10% pine, 8% ink (text), 4% berry, 2% bulb and blush. If a screenshot looks pink overall, blush is overused.
 
-**Pricing block (off by default):** a `showPricing` flag in `lib/business.ts` (false) that adds "from $X" labels to tiles once Dawn supplies numbers. Never invent a price.
+Contrast for every pair in use (target 4.5:1 for body text, 3:1 for large text and UI). Use only these pairs; if you need a new pair, compute it and add it here in BUILD-SPEC.md first.
 
-### `/new` (New this week)
-- Title block: h1 "New arrivals at Style by Dawn in Leonardtown", dated line, and a one-paragraph intro.
-- Filter chips (client-side, no page reloads): All, Sweaters and cardigans, Jackets and vests, Dresses, Denim, Bags and hats, Cozy and gifts, Graphic tees.
-- Grid of every photo from `03` to `21` with hangtag captions from the photo map, each with "Hold it for me" (pre-filled) and "Text Dawn about this". Lightbox on tap with keyboard and swipe.
-- A note at the end: "New pieces arrive every week. Follow along on Facebook and Instagram." with both links.
+- ink on paper 14.6, on paper-deep 13.2, on blush 12.6, on sage-tint 12.3, on sage-plaque 9.2, on berry-tint 12.8
+- ink-soft on paper 7.3, on paper-deep 6.6, on blush 6.3, on sage-tint 6.2
+- sage-ink on paper 7.3, on paper-deep 6.6, on blush 6.3, on sage-tint 6.1
+- paper on berry 6.8 (button label), paper on berry-deep 9.2
+- berry on paper 6.8, on paper-deep 6.2, on blush 5.9, on sage-tint 5.7 (links, active text)
+- berry-deep on berry-tint 8.0 (selected chip)
+- paper on pine 12.4, on pine-raised 9.9; on-dark-soft on pine 8.9, on pine-raised 7.1; bulb on pine 7.4
+- line-strong on paper 3.8, on paper-deep 3.4 (UI borders)
+- line on paper 1.3 and bulb on paper 1.7 are decorative only. Never use them for text or for a border that carries meaning.
 
-### `/meet-dawn`
-- h1 "Meet Dawn, owner of Style by Dawn in Leonardtown". Header photo `02`.
-- Her story, short, only from section 1: grew up in St. Mary's County; boutiques at SOF Market since it opened in 2016; dresses Stiffany every week; "Women's fashion at affordable prices to help you feel fabulous every day!" Mark the paragraph `// DRAFT: confirm wording with Dawn`.
-- The labelled portrait placeholder.
-- "How Dawn helps you shop" in three steps, each from her captions or Jessica's review: 1. Tell her where you are headed. 2. She pulls pieces and shows you different ways to wear them. 3. Walk out with the whole look.
-- Personality strip: `09` and `13` with her own lines.
-- If Style House is confirmed: a small card "Dawn's second shop: Style House on Park Avenue" with the address.
+Disabled controls: never white on pale berry (the current "Pick a day to continue" button fails contrast). Use ink-soft text on paper-deep with a line-strong border.
 
-### `/visit` (visit and contact, `#contact` anchor)
-- h1 "Visit Style by Dawn at Shepherd's Old Field Market, Leonardtown". Hero photo `01`, contained.
-- Address card (Petal hangtag): address, "inside Shepherd's Old Field Market, about a block off the square", hours table with today highlighted (computed in America/New_York), Get directions button, Call, Text, Email.
-- A Google Maps embed loaded only when the visitor taps "Show the map" (a static placeholder before), so it never hurts speed.
-- `#contact`: three tiles (Call, Text, Email) and the Hold Request embedded inline.
-- Interior strip: `19`, `05`.
-- Parking: `// DRAFT: ask Dawn what to say about parking at SOF Market`. Show nothing until confirmed.
+### 3.2 Type
 
-**Footer (all pages):** the wordmark, "Be your best you!", the phone large with tap-to-call, a "Text Dawn" link, email, the full address with "Inside Shepherd's Old Field Market", hours, page links, Facebook and Instagram icons with `aria-label`s. Small line: "© 2026 Style by Dawn". On a separate small line, demo mode only: **"Concept preview by Lee Enterprises Unlimited."**
+Keep the two families: Libre Caslon Display for display sizes and Instrument Sans for everything else, both through `next/font` with `display: swap` and subsets limited to Latin. Rule that fixes the thin grey serif problem: Caslon Display is only allowed at 28px and above. Quotes, FAQ questions and card titles smaller than that are set in Instrument Sans (quotes may use its italic). Do not add a third family.
 
-## 5. The Hold Request (the conversion engine)
+Seven steps, fluid between 375 and about 1200px wide:
 
-A modal (or inline on `/visit`) with a slim Rosewood progress bar and "Step 1 of 3". Tap-only choices, big targets, Back and Next, smooth transform transitions. Every step has a row: "Rather talk? Call or text (301) 461-3147". No step asks for something already given.
+| Token | clamp() | Range | Family, weight, leading, tracking |
+|:-|:-|:-|:-|
+| text-display | clamp(2.75rem, 1.6rem + 5.2vw, 5.5rem) | 44 to 88px | Caslon, 400, 0.98, -0.01em |
+| text-h1 | clamp(2.25rem, 1.55rem + 3.1vw, 4rem) | 36 to 64px | Caslon, 400, 1.04, -0.005em |
+| text-h2 | clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem) | 28 to 44px | Caslon, 400, 1.1 |
+| text-h3 | clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem) | 22 to 28px | Instrument Sans, 600, 1.2 |
+| text-lede | clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem) | 18 to 21px | Instrument Sans, 400, 1.5 |
+| text-body | clamp(1rem, 0.96rem + 0.18vw, 1.0625rem) | 16 to 17px | Instrument Sans, 400, 1.6 |
+| text-small | 0.875rem | 14px | Instrument Sans, 500, 1.45 |
 
-1. **What caught your eye?** Pre-filled when opened from a look, tile or Stiffany (shows the photo thumbnail and name). Otherwise chips: the five looks, "Something from Facebook", "Not sure yet, help me pick".
-2. **Your size.** Chips: S, M, L, XL, "Not sure". `// DRAFT: confirm the size range Dawn stocks`
-3. **When can you stop in?** Day chips generated from the hours (Tue to Sun, next 7 days, Monday shown as closed and disabled), plus "Not sure yet". Then a first-name field (optional).
+Every h2 on the site uses text-h2. Only the home headline uses text-display. Body line length stays between 45 and 72 characters. Use `text-wrap: balance` on headings and `text-wrap: pretty` on paragraphs. Uppercase tracked labels are allowed in exactly three places (see 4.0).
 
-**Last screen (honest):** a summary card and one button that names the real action: **"Text my request to Style by Dawn"**. It opens `sms:+13014613147?&body=` with a prefilled body built from the answers ("Hi Dawn! Could you hold the Dinner out look (black ribbed dress and cream coat) in a M? I'm hoping to stop in Saturday. Thanks, Sarah. Sent from your website."), URL-encoded. The success message ("Sent to Dawn's phone. She'll text you back.") appears only after that tap. On desktop, where a text link does nothing, show "Copy my request" (copies the same text and confirms "Copied") and an email link to mystylebydawn@gmail.com with the same body. Close with Esc, trap focus, lock body scroll, return focus to the button that opened it.
+### 3.3 Space, radius, shadow, motion
 
-## 6. Tech and file rules
+- Spacing scale (rem): 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8. Section padding is one token: clamp(3.5rem, 2rem + 6vw, 7rem) top and bottom. No section may have more empty space below its last element than its section padding.
+- Layout: 12 column grid, max content width 1240px, gutters 24px, page inline padding clamp(1.25rem, 4vw, 3rem). At 1440 the content fills the grid; no centred narrow columns floating in wide bands.
+- Radius: 2px for photos (prints have square corners), 10px for cards and the dialog, 999px for chips and buttons. Nothing else.
+- Shadow: `shadow-print` 0 1px 0 rgb(42 33 29 / 0.06), 0 10px 24px -14px rgb(42 33 29 / 0.28) for photo prints; `shadow-raised` 0 18px 40px -20px rgb(42 33 29 / 0.35) for the dialog and sticky bar. No other shadows.
+- Motion: durations 120ms (press), 220ms (hover, chips), 420ms (panels, dialog), 700ms (the Stiffany reveal). Easings: `ease-out-soft` cubic-bezier(0.22, 1, 0.36, 1) for entrances, `ease-in-out-soft` cubic-bezier(0.65, 0, 0.35, 1) for moves. Animate only transform, opacity and clip-path.
 
-- **Stack:** install the current stable releases and print the installed versions, then read the upgrade notes for those major versions before writing code, because your habits may be older than the tools. At this date that means **Next.js 16, React 19 and Tailwind CSS 4**, with TypeScript and the App Router. Known changes: route `params` and `searchParams` are Promises and must be awaited; the `middleware` file is now `proxy`; `next lint` is gone, so lint with ESLint directly; Tailwind 4 keeps design tokens in a CSS `@theme` block, not a JavaScript config.
-- Design tokens (colours in OKLCH with hex comments, the two fonts, the type scale, spacing, radius) live as CSS variables in `@theme`, so the palette and font limit are enforced by the token list.
-- Motion: if you use a library, it is `motion` imported from `motion/react`, loaded lazily so only the rail and the styler pay for it.
-- Icons: `lucide-react`. Social icons are inline SVGs from Simple Icons.
-- Photos: `next/image` with a `sizes` value on every image, AVIF and WebP enabled in `next.config`, and the hero rail's first card preloaded with the framework's current preload setting (the old `priority` prop is deprecated). Every image has width and height.
-- Server-rendered by default. Only the rail, the styler, the filters, the lightbox and the Hold Request are client components, and the Hold Request and the map load when first needed.
-- One component per section in `components/sections/`, plus `components/Rail/`, `components/Styler/`, `components/HoldRequest/`. **No file over 500 lines.** All facts in `lib/business.ts`, all looks and tiles in `lib/looks.ts`.
-- Responsive at 375, 768, 1024 and 1440px with no horizontal page scroll.
-- **Speed budgets** (production build, phone profile): main image within 2.5 s, layout shift under 0.1, response to taps within 200 ms. The headline and buttons are visible from the first paint and never fade in from invisible.
-- **Accessibility (WCAG 2.2 AA):** semantic landmarks; alt text written from the photo map; visible focus rings (2px Rosewood plus a Sign Mint halo); base text 16px; tap targets 44px (never under 24px); the rail and the styler deck work with buttons and arrow keys as well as drag and swipe; the sticky bar never covers focus; the Hold Request never asks twice; zoom is never blocked.
-- A "Back to top" button after 1.5 screens.
-- **Link preview:** Open Graph and Twitter `summary_large_image` on every page, a generated 1200x630 `og-image.png` (Linen background, the wordmark, "Be your best you.", photo `01` on the right), and a favicon and Apple touch icon from a Rosewood "S" script monogram taken from the wordmark SVG.
-- A real 404 page ("This one's not on the rack.") that returns a 404 status.
-- No backend, no database, no API keys, no analytics beyond `@vercel/analytics`.
+### 3.4 The photo rule (this fixes problem 1)
 
-## 7. SEO: built to score 100 at launch
+A photo is never rendered wider in CSS pixels than its natural pixel width from the manifest, at any viewport. A 264px wide photo gets a slot of at most 264px. Reason: these are small Facebook files and stretching them is what makes the current site look cheap. Enforce it in code: one `Print` component takes the manifest entry, sets `width` and `height`, caps `max-width` at the natural width, and passes a `sizes` value that matches the slot. `npm run check` fails if any rendered image exceeds its natural width at 375, 768 or 1440.
 
-This is a demo, but its SEO is finished. Dawn currently has no website at all, so her Google profile points nowhere. Target: **Lighthouse SEO 100 in live mode**, and 90 or higher (aim for 95+) on Performance, Accessibility and Best Practices.
+Design for small prints instead of fighting them:
 
-**The launch switch.** `NEXT_PUBLIC_SITE_MODE`: `demo` (default) or `live`. `NEXT_PUBLIC_SITE_URL`: the base URL for every absolute link.
-- **Demo mode:** robots meta `noindex, nofollow` on every page, **and** an `X-Robots-Tag: noindex, nofollow` response header on every response (pages, images, files) set in the `headers()` config. `app/robots.ts` still allows crawling (so the noindex can be read), lists no sitemap, and disallows these AI crawlers by name: GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot. `app/sitemap.ts` returns nothing. No `llms.txt`. The concept footer line shows.
-- **Live mode:** robots meta `index, follow`, no `X-Robots-Tag`. Robots lists the sitemap. The sitemap lists `/`, `/new`, `/meet-dawn`, `/visit` with real last-modified dates. `llms.txt` is served. The concept footer line is hidden. **A build guard fails the live build if any `DRAFT` marker, the review placeholder card, or a `// TODO: swap` remains.**
-- The deployed demo stays in demo mode. Live mode runs only locally until Hunter launches. Never show crawlers anything different from visitors.
+- Print treatment: square corners, a 6 to 10px paper-deep mat, a 1px line keyline, `shadow-print`, and one shared fine grain overlay (a tiny inline SVG turbulence pattern at about 6% opacity, multiply blend) that hides softness. One mild warmth filter (for example saturate 0.96, contrast 1.03) evens out mixed white balance. No duotone on product photos; shoppers need true colours.
+- Contact sheets: several true-size prints in a tight grid with 12px gaps read as an editorial lookbook and fill width without enlarging anything.
+- Rails: horizontal strips of true-size prints.
+- Watermarks stay. Never crop, blur, cover or retouch Dawn's watermark, and never crop a photo so that the watermark is cut in half.
+- Never use a small photo as a background, never stretch, never use `object-fit: cover` on a slot larger than the file.
+- No photo appears more than once on a page. The storefront photo is used once on home (closing band), once on `/visit`, and nowhere else.
+- Remove every pin dot and caption pill. Captions are plain text-small under the print, in ink-soft, with a number where it helps ("No. 03 Pink plaid shacket").
 
-**Words in the right places (what plus where).**
+## 4. Section by section
 
-- Title: `Women's Boutique in Leonardtown, MD | Style by Dawn` (home page, 51 characters). Every page:
+### 4.0 Global rules for sections
+
+- Uppercase labels: allowed only (a) inside the home h1, (b) as the step counter in the dialog, (c) as column headings in the footer. Delete all others (SINCE 2016, SHOP BY OCCASION, PICK THE PLAN, DAWN'S NOTE, THE PIECES, LOOK OF THE WEEK, NEW THIS WEEK, FOR THE HOLIDAYS, KIND WORDS, GOOD TO KNOW, THE OWNER, VISIT AND CONTACT). Headings carry the section on their own.
+- Bands: home uses paper for most sections, sage-tint once (Stiffany), paper-deep once (kind words), pine once (closing band, flowing into the footer). No alternating stripes.
+- Time claims: "New this week" and "Look of the week" become "New in" and "Stiffany's look" unless a piece has a real `postedOn` date in the content file. Where a date exists show it as month and year. Nav label becomes "New in" (URL stays `/new`).
+- The green dash line ("New this week: holiday snapbacks...") is removed from the hero and from `/new`. Its content can live in the lede.
+
+### 4.1 Header
+
+- Replace the raster plaque with the clean script wordmark already used in the footer. Search the repo for that asset; if it is an SVG, reuse it; if it is a transparent PNG, use it at or below its natural size. If only the raster plaque exists, rebuild the plaque in CSS (sage-plaque rectangle, 1px sage-ink inner keyline, 2px radius) with the transparent wordmark inside, so header and footer share one mark. Do not redraw or auto-trace the script lettering. Add "ask Dawn for the logo file" to the hand-back if no vector exists.
+- Desktop: wordmark left, nav (New in, Meet Dawn, Visit) centre, one berry button "Hold it for me" right. "Get directions" leaves the header because the hero and the Visit page carry it. Height 72px, 64px after scroll, with a hairline in `line`. Active page marked with a berry underline and `aria-current`.
+- Mobile (below 768): wordmark left, menu button right (44px target, labelled "Menu"). The menu is a full-height panel with the three links at text-h2, the open or closed status, phone and directions. It traps focus, closes on Escape and on navigation.
+- Skip link "Skip to content" as the first focusable element.
+
+### 4.2 Home hero (rebuild)
+
+Purpose: headline and real clothes together on the first screen at every size.
+
+Markup: one h1 containing two block spans, a small label "Women's boutique in Leonardtown, MD", a visually hidden colon and space, then "Be your best you." in text-display. Read aloud and in the outline it becomes "Women's boutique in Leonardtown, MD: Be your best you." This fixes the current jammed h1.
+
+Lede (text-lede, one paragraph): "Women's fashion at affordable prices, styled by Dawn herself, inside Shepherd's Old Field Market on Duke Street."
+
+Status line (text-small, computed on the client, see 4.11): for example "Open now until 7 PM" or "Closed now. Opens Tuesday at 10 AM", then "Inside SOF Market, 22725 Duke Street".
+
+1440 layout: headline block spans columns 1 to 7, lede and buttons in columns 1 to 5 beneath it, with the status line right-aligned in columns 9 to 12 on the headline baseline. Buttons: "Hold it for me" (berry, opens the dialog) and "Get directions" (outline, opens the Google Maps directions link in a new tab). Directly under, across the full grid width, the lookbook rail (signature moment two, section 5.2): five true-size prints visible plus a peek of the sixth. The top of the rail must sit above the fold at 1440x800. Remove the pink panel, the rod and the hanger drawings.
+
+One decorative motif replaces them: a thin sagging wire with five or six small bulbs drawn as one inline SVG above the rail (line colour on paper, bulb colour dots), echoing the shop's real string lights. It appears here and once more on the pine closing band, nowhere else. Look at it in the screenshots; if it reads as clip art, delete it and keep a plain hairline.
+
+375 layout: header 56px, h1 (label on one line, headline on one line at 44 to 46px), lede trimmed to two lines, then the rail immediately. The hero buttons are not repeated on mobile because the sticky bar (4.10) carries the same actions. At 375x667 at least 180px of rail photo must be visible above the sticky bar on first paint. Status line sits under the rail.
+
+LCP: the h1 text should be the LCP element. The first two rail images are `priority` with `fetchPriority="high"`; the rest lazy.
+
+### 4.3 Proof strip (replaces the "Since 2016" band)
+
+A slim strip on paper with hairlines above and below, not a full band. Three cells at 1440 (4 columns each), stacked at 375:
+
+1. "At Shepherd's Old Field Market since it opened in 2016." (text-h3)
+2. The short quote in Instrument Sans italic at text-lede: "Dawn actually helped me so much! She helped me pick out some amazing outfits, and showed me different ways to wear the items." with "Jessica R., via Facebook, April 2019" and the "Read it on Facebook" link.
+3. Text Dawn: (301) 461-3147 as a real `sms:` link plus a `tel:` link, 44px targets.
+
+The storefront card leaves this spot. This also fixes the mobile issue where the info rows were stranded below the storefront card.
+
+### 4.4 Stiffany (signature moment one)
+
+Sage-tint band. Heading (text-h2): "Meet Stiffany." Copy: "She lives at the front of the shop and gets dressed before anyone else." Then Dawn's line as a quote: "Stiffany is ready to head out in style!" with "From Dawn's Facebook post". Button: "Hold Stiffany's look" (opens the dialog with this look preselected, landing on the size step).
+
+1440: text in columns 1 to 5, the dressing reveal in columns 7 to 12, both vertically centred, the photo top aligned to the heading cap height. 375: heading, one line of copy, the reveal, then quote and button. Full spec in 5.1. The photo is at its true size, so the band is shorter than today; that is intended.
+
+### 4.5 "Where are you headed?" (occasion picker)
+
+Heading (text-h2): "Where are you headed?" Sub: "Pick the plan. Dawn already put the outfit together." Tabs: Dinner out, A day in town, Weekend easy, Holiday season, Something fun. Build as a proper tablist (arrow keys move, `aria-selected`, panels labelled). Each tab is also a real anchor so rail links work without JS. Without JS all five panels render stacked.
+
+Because Dinner out is the same outfit as Stiffany's current look, do not show that photo twice on the page: the Dinner out panel shows the pieces list and a text link "See it on Stiffany, above" instead of a photo, and the default selected tab is "A day in town".
+
+1440: a two column block with tops aligned. Left (columns 1 to 6): tabs, then the panel title (text-h3), Dawn's note where one exists (plain quote, source line "From Dawn's Facebook posts"), the pieces as a simple list without dashes or a label, then the buttons "Hold this look for me" (dialog, look preselected) and "Text Dawn about it" (`sms:` with a prefilled line naming the look). Right (columns 8 to 12): one print at true size, top aligned with the tablist. If a look has several photos, show up to three small thumbnail buttons (72px, 44px minimum target) under the print that swap it. Delete the rotated stacked pile; watermark fragments peek out from under it and the "Next look" control falls off the screen.
+
+375: the tab scroller gets inline padding equal to the page padding plus matching `scroll-padding-inline`, so the first pill never touches the screen edge and the last pill can scroll fully into view; add a soft edge fade on the trailing side only. Photo sits on the same left edge as the text. No gap larger than 24px between tabs and panel.
+
+Reserve panel height (CSS grid stacking all panels in one cell, only the active one visible) so switching tabs never shifts the page.
+
+### 4.6 "New in" (home)
+
+Heading: "New on the racks." Right-aligned sub on the heading baseline: "Tap a piece and Dawn will hold it for you."
+
+1440: a contact sheet, six prints in one row or two rows of three depending on natural widths, each at true size, 16px gaps, the sheet left aligned to the grid, plain captions beneath. The whole tile is one button that opens the dialog with that piece preselected; on hover the print lifts 2px and "Hold it" appears in the caption row; on focus the same with a visible ring. 375: two columns of prints at true size or smaller, captions under each.
+
+Choose six pieces that do not appear elsewhere on the home page. Leave the freedom tee out of the home selection in December; it stays on `/new` under Graphic tees. End with one outline button: "See everything new" linking to `/new`. No blank space below it beyond section padding.
+
+### 4.7 Gifts (seasonal, compact)
+
+A compact module on paper, not a band, controlled by a `seasonal` entry in the content file with a `showUntil` date so it removes itself after the holidays. Heading: "Gifts she'll actually wear." Copy: "Sherpa quarter zips, buffalo check backpacks, slipper boots and Merry & Bright caps, all at the shop now." Button: "Hold a gift for me" (dialog, "A gift" preselected).
+
+1440: heading and copy in columns 1 to 5; in columns 6 to 12 a tidy row of up to three true-size prints with 16px gaps, tops aligned, no rotation, no overlap. This closes the empty gap in the middle and the blank lower third. 375: heading, copy, button, then the prints as a short snap row. Use gift photos not already used in "New in".
+
+### 4.8 Kind words
+
+Paper-deep surface. Heading: "What shoppers say." Three quotes with equal weight in three columns at 1440 (stacked at 375), each in Instrument Sans at text-lede with name, "via Facebook" and month and year exactly as known:
+
+- Jessica R., April 2019: "The clothes are all superb, amazing, boutique quality, but affordable prices!" (her second paragraph; the first is already in the proof strip, so nothing repeats)
+- De'Lores R., November 2018: "Great clothes and affordable check her out!"
+- AnnMarie A. (no date known; show none): "Beautiful Apparel! Friendly Customer Service!"
+
+Then "See all recommendations on Facebook". Quotes are plain text and visible on load. No stars, no rating numbers, no review schema. Remove the oversized pale quotation mark.
+
+The dashed PLACEHOLDER box goes. In demo mode render one quiet reserved slot instead (see 4.12) reading "Reserved for Dawn: a link to her Google reviews." In live mode, if the Google review URL exists in the facts file, show a text button "Read or leave a Google review"; if it does not, the slot is absent and nothing breaks.
+
+### 4.9 FAQ and closing band
+
+FAQ on paper. Heading: "Questions, answered." 1440: heading and "Anything else? Text Dawn at (301) 461-3147." in columns 1 to 4, questions in columns 6 to 12. Questions in Instrument Sans 600 at text-h3 size (not Caslon). Use native `details` and `summary` so it works without JS; the plus rotates to a cross; each summary row is at least 48px tall. Keep the six existing questions. Answers must contain only facts from the facts file. "What sizes do you carry?" and "What does it cost?" must not state sizes or prices that are not confirmed; if the current answers do, rewrite them to "Text Dawn and she will tell you what is in today" style wording and add the facts to the Ask Dawn list. Add FAQPage JSON-LD only for answers that are fully factual.
+
+Closing band on pine, flowing straight into the pine footer with a single hairline between them. Heading (text-h1, paper): "See it on Stiffany. Try it on with Dawn." Under it: today's status, the address, and the buttons "Hold it for me" (berry) and "Get directions" (outline in paper). 1440: text in columns 1 to 6, the storefront photo in columns 8 to 12 at its true size (437px wide at most) as a print with a paper mat, the string light motif above it in bulb. 375: heading, buttons, then the photo. Section padding only; the current blank space below is removed.
+
+Footer on pine: script wordmark (light version, or the transparent mark on a sage-plaque plaque if no light version exists), "Be your best you!", the phone number as a large `tel:` link, "Text Dawn" and the email as links with 44px targets. Columns Visit, Hours, Pages, Follow along use small uppercase labels that are not heading elements (use a `p` or `h3` inside a `nav` or `section` with an `aria-label`; they must not be h2). Show Facebook. Show Instagram only if a real handle is in the facts file. Bottom line: "© 2026 Style by Dawn. Women's boutique in Leonardtown, St. Mary's County, Maryland." and the existing company line "Built and operated by Lee Enterprises Unlimited." Leave that line exactly as it is now (same wording, same link, both modes); Hunter has decided it stays, so do not reword, remove or replace it. Add a plain "Back to top" text link here.
+
+### 4.10 Floating layers
+
+- Delete the floating back-to-top button on every breakpoint.
+- Mobile only (below 768): one sticky bottom bar, 64px plus the safe-area inset, paper background, hairline top, `shadow-raised`. Three actions: Directions, Text Dawn, and the berry "Hold it for me". Each at least 44px tall.
+- The bar hides while the dialog or the menu is open, while the on-screen keyboard is open, and when the footer enters the viewport (the footer has the same actions).
+- `body` gets bottom padding equal to the bar height, and `html` gets `scroll-padding-bottom` of the bar height plus 16px and `scroll-padding-top` of the header height plus 16px, so a focused element is never under the bar or the header.
+- Desktop has no floating elements other than the sticky header.
+
+### 4.11 "Hold it for me" dialog and hours logic
+
+Use the native `dialog` element with `showModal()` (focus trap, Escape, inert background), return focus to the opener on close, label it with its visible title, and lock background scroll without layout shift (`scrollbar-gutter: stable`).
+
+Size never jumps: desktop 560px wide with a fixed height (about 600px, or min(600px, 90dvh)); the header and footer of the dialog are fixed and the step body scrolls if needed. Mobile: a bottom sheet with a fixed height of about 88dvh. Steps cross-fade inside the fixed frame.
+
+Header: title "Ask Dawn to hold it" (an `h2` inside the dialog only while open; because the dialog is not rendered into the page outline when closed, it must not appear in the page's heading list), a step counter "Step 1 of 3", and a three segment progress bar that fills one, two, three segments. Step questions are `h3`. Remove the extra "HOLD IT FOR ME" label.
+
+1. "What caught your eye?" Chips: Dinner out, A day in town, Weekend easy, Holiday season, Something fun, Something I saw on Facebook, A gift, "Not sure yet, help me pick". Drop the repeated word "look". If opened from a specific piece or look, show it as a small print with its caption and start on step 2.
+2. "Your size" Chips: S, M, L, XL, Not sure. Do not add other sizes unless the facts file confirms them.
+3. "When can you stop in?" Day chips for the next seven days in America/New_York time; days when the shop is closed, and today after closing time, are disabled with the reason in text ("Closed"). Plus "Not sure yet". Optional first name field with a visible label and a line-strong border.
+
+The action button is always enabled; if no day is chosen, pressing it shows "Pick a day first" next to the chips and moves focus there. Reason: a disabled button with a pale label fails contrast and gives no feedback.
+
+After step 3, the same frame shows the honest final panel: the exact message in a read-only box ("Hi Dawn, could you hold the [look or piece] for me in [size]? I can stop in [day]. [Name]"), and then:
+
+- On touch devices: primary button "Text my request to Dawn" (an `sms:` link to +13014613147 with the body prefilled, using the form that works on both iOS and Android), with secondary "Copy message" and "Email instead".
+- On desktop: primary "Copy message" (confirms with "Copied"), secondary "Email Dawn" (a `mailto:` with subject and body), and the number shown as text.
+- Only after the visitor taps one of these, show: "Almost done. Send the text that just opened. Your hold is confirmed when Dawn replies." Never show a success state before that tap, and never claim the request was sent, because the site sends nothing itself.
+
+Keep the line "Rather talk? Call or text (301) 461-3147" in the dialog footer.
+
+Hours logic, one shared function used by the hero, the dialog, the closing band and `/visit`: compute in America/New_York from the hours in the facts file; return one of "Open now until 7 PM", "Opens today at 11 AM", "Closed now. Opens Tuesday at 10 AM". Render the hours table statically; add the status and the "Today" marker on the client after mount so cached HTML is never wrong. On `/visit`, when today's hours are over, the row keeps a neutral "Today" tag in ink-soft and the status line above the table says "Closed now. Opens Tuesday at 10 AM." The berry highlight is used only while the shop is open. Unit test the function for: Sunday 5:03 PM, Monday noon, Tuesday 9:59 AM, Saturday 6:59 PM, Saturday 7:00 PM.
+
+### 4.12 Reserved slots (demo mode only)
+
+One `ReservedSlot` component replaces every PLACEHOLDER box: paper-deep card, 1px sage-plaque keyline, the script wordmark at low opacity in a corner, a short line such as "Reserved for Dawn: a photo of her in the shop". It is sized like the thing it stands for and looks intentional. It renders only when the mode is `demo`. In `live` mode the component throws at build time if its real content is missing, and `npm run check` in live mode fails on any ReservedSlot, any "PLACEHOLDER" string and any DRAFT fact.
+
+### 4.13 /new
+
+- h1 (text-h1): "New at Style by Dawn". Lede: "The latest pieces Dawn has posted from the shop inside Shepherd's Old Field Market in Leonardtown. See something you like? Ask her to hold it in your size." One paragraph, no keyword repetition beyond that.
+- Filter chips stay (All, Sweaters and cardigans, Jackets and vests, Dresses, Denim, Bags and hats, Cozy and gifts, Graphic tees), 44px tall, with `aria-pressed`, and a polite live region for "Showing 19 pieces". Filters work as links with a query string so they function without JS; filtering must not shift the header or chips.
+- Grid: replace masonry with a contact sheet. CSS grid, columns sized to the print widths (about 264px), rows aligned by the top edge, captions under each print, row gap 40px. 1440: four columns. 375: two columns (prints scale down, never up).
+- Each tile is one button (opens the dialog with that piece preselected). Remove the two full buttons per card. On hover or focus the caption row shows "Hold it". Inside the dialog's first panel add the secondary link "Text Dawn about this" so that path still exists.
+- Where a real post date exists, show month and year in the caption.
+- End with a pine strip repeating the status, address and two buttons, so the page does not stop at the grid.
+
+### 4.14 /meet-dawn
+
+- h1 (text-h1): "Meet Dawn, owner of Style by Dawn". Lede: "Dawn has run boutiques at Shepherd's Old Field Market in Leonardtown since it opened in 2016."
+- 1440: text columns 1 to 6; columns 8 to 12 hold the ReservedSlot for Dawn's photo in demo mode (portrait ratio, about 320 by 400). Do not use the storefront photo here; it is already on home and `/visit`.
+- Body: tidy the repeated "Dawn ... Dawn has" sentence into natural prose using only sourced facts. Her aim as the pull quote in Caslon at text-h2: "Women's fashion at affordable prices to help you feel fabulous every day!"
+- "Three steps, one whole look." stays as a numbered three column row (1, 2, 3 in Caslon numerals, text in Instrument Sans), no cards, no pins.
+- A short Stiffany paragraph with one small print that differs from the home Stiffany photo if another exists; otherwise text only with a link to the home section.
+- Style House on Park Avenue: one sentence only if the facts file has a sourced description; otherwise leave the existing mention marked DRAFT.
+- Close with the same pine strip as `/new`.
+
+### 4.15 /visit
+
+- h1 (text-h1): "Visit Style by Dawn in Leonardtown". Lede: "Inside Shepherd's Old Field Market at 22725 Duke Street, Leonardtown, MD 20650." Then the live status line and the buttons "Get directions" and "Ask Dawn to hold something".
+- 1440: a two column block with no empty region. Left (columns 1 to 5): storefront print at true size with the caption "Come on in, the door is open.", and beneath it "Getting here": walking and parking notes only if sourced, otherwise omit. Right (columns 7 to 12): hours table (text-body, tabular numbers, one row per day) with the status logic from 4.11, then Call, Text and Email as three equal buttons.
+- Map: delete the drawn street lines; invented street geometry is a false picture of the town. Replace with a designed map card on sage-tint: the address in text-h3, the buttons "Open in Google Maps" and "Open in Apple Maps", and a third button "Show the map here" that, only on click, swaps the card for a Google Maps embed `iframe` (titled, lazy, fixed 16:10 box so nothing shifts) with a one line note that the map is loaded from Google. Nothing from Google loads before that click.
+- 375: status and buttons, hours, storefront print, map card, in that order.
+
+## 5. Two signature moments, and only two
+
+### 5.1 Stiffany gets dressed
+
+First inspect the source. If the dress photo and the coat photo exist as two separate files, use them. If there is only the single side by side composite (one watermark across the seam), keep it whole and uncropped at its true size.
+
+Behaviour with the composite: a paper-deep veil covers the "coat" half and carries the caption "Step 2: add the coat" and a button "Add the coat". Pressing it (or the section reaching the middle of the viewport once) wipes the veil away with a 700ms clip-path move, like sliding a coat off a hanger, and the caption changes to "Ready to head out". A small "Start over" text button resets it. With two separate files, cross-wipe one print over the other in the same frame instead.
+
+Rules: the veil is added by script after hydration, so the HTML default (and the no-JS view) shows the full photo with both captions "Step 1: the dress" and "Step 2: add the coat". With `prefers-reduced-motion: reduce`, there is no veil or wipe; both steps show and the button is absent. The button is a real `button` with `aria-pressed`; the change is announced in a polite live region. The frame has fixed dimensions, so nothing shifts. No scroll hijacking; the reveal never blocks scrolling.
+
+### 5.2 The lookbook rail
+
+A horizontal rail of true-size prints under the hero headline. Each item is a link to its occasion panel anchor, with a caption like "No. 02 Pink plaid weather".
+
+Build it on native scrolling: `overflow-x: auto`, `scroll-snap-type: x proximity`, inline padding and matching scroll padding, `overscroll-behavior-x: contain`. It works by touch, trackpad, shift and wheel, and keyboard (each item focusable, the rail a labelled region). Add previous and next buttons (44px) that scroll by one item and disable at the ends. On fine pointers add drag to scroll with a grab cursor (the normal system cursor, not a custom one), with a 6px threshold so a click still follows the link. The tactile detail: each print has a tiny fixed tilt (between minus 1.2 and 1.2 degrees, from a list, not random at runtime) and straightens with a 2px lift on hover or focus. A thin progress line under the rail shows position; where scroll-driven animations are supported drive it with a scroll timeline, otherwise hide it.
+
+Fallbacks: without JS it is a plain scrollable row with working links. With reduced motion: no tilt change, smooth scrolling off. Vertical page scroll on phones must never be captured by the rail.
+
+### 5.3 Quiet polish everywhere else
+
+- Reveals: content is visible by default. Section reveals are CSS only, inside `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`: a 12px rise with opacity from 0.6 to 1, applied only to photos and secondary blocks. Never to an h1, h2, button, quote, price of entry content or anything in the first viewport. Delete the current JS reveal that leaves content faded.
+- Page transitions: enable React view transitions through Next's flag if it is stable in the installed version: a 220ms cross-fade, header excluded. If it needs unstable settings or causes any flash, skip it.
+- Buttons: 120ms press scale to 0.98, colour shift on hover. Links: underline offset grows on hover.
+- The motion library, if kept, is imported from `motion/react` and loaded lazily only by the components that need it (the Stiffany reveal at most). Prefer CSS.
+- No loaders or splash screens, no custom cursors, no scroll-jacking, no parallax on phones, no autoplaying carousels.
+
+## 6. Glitch-proofing checklist (verify each line, then tick it in the plan file)
+
+- Every image has width and height (or a fixed aspect box); CLS under 0.1 on every page.
+- Nothing is invisible at load. With JavaScript disabled every page shows all text, photos, tab panels, FAQ answers and links.
+- No horizontal overflow of the document at 320, 375, 414, 768, 1024 and 1440 (test `scrollWidth` equals `clientWidth` in a script).
+- No overlapping fixed elements at any width; the only fixed elements are the header, the mobile bar and the open dialog or menu.
+- The sticky bar and header never cover a focused element (tab through every page at 375 and confirm).
+- Focus states visible on every interactive element: 2px berry-deep ring with a 2px paper offset on light surfaces, bulb ring on pine.
+- Every tap target at least 44 by 44px, including footer links, inline phone and email links, chips, thumbnails and FAQ rows.
+- Keyboard-only pass: header, menu, rail, tabs, tiles, dialog (all steps), FAQ, map card.
+- 200% zoom at 1280 wide and 400% reflow at 320: nothing clipped or overlapping.
+- Reduced-motion pass: no wipes, no tilts, no smooth scroll.
+- Dialog: focus trapped, Escape closes, focus returns, background inert, no height jump, labelled, works at 320 wide and with the keyboard open.
+- Every internal link and anchor resolves; every external link (Facebook, maps) opens the right place; `tel:`, `sms:` and `mailto:` use the facts file values.
+- Images served as AVIF or WebP through `next/image` with a correct `sizes`; no image requested wider than its slot needs; hero rail's first two images preloaded; the rest lazy.
+- No photo rendered above its natural width (section 3.4).
+- Fonts: two families, `next/font`, no layout jump on swap (use size-adjusted fallbacks).
+- JS budget: home first-load JS at or below 170 KB compressed, and never above the current 203 KB. Motion code is not in the initial bundle.
+- Mobile profile (Lighthouse mobile throttling): LCP under 2.5s, CLS under 0.1, INP under 200ms (use Total Blocking Time under 200ms as the lab stand-in).
+- No console errors or hydration warnings on any page.
+- Home scroll length on a 375px phone drops from about 10,285px to under 7,500px.
+
+## 7. SEO, demo mode and the launch switch
+
+One variable, `SITE_MODE`, read in one config module. Everything below keys off it.
+
+Demo mode (default):
+- `X-Robots-Tag: noindex, nofollow` on every response: pages, images, fonts, `robots.txt`, the 404 page. Set it in `next.config` headers for all paths (and in `proxy.ts` only if something is not covered).
+- `<meta name="robots" content="noindex, nofollow">` on every page.
+- `robots.txt` disallows everything. No `sitemap.xml` route and no `llms.txt` (both return 404).
+- Footer company line unchanged: "Built and operated by Lee Enterprises Unlimited."
+- ReservedSlot components allowed.
+
+Live mode (`SITE_MODE=live`):
+- No X-Robots-Tag noindex, robots meta `index, follow`, canonical URLs on the production domain (one `SITE_URL` variable).
+- `sitemap.xml` lists all four pages with last modified dates. `robots.txt` allows crawling and points to the sitemap.
+- `llms.txt` in markdown: business name, one paragraph summary, address, hours, phone, email, and links to the four pages with one line each.
+- JSON-LD: `ClothingStore` on the home page with name, URL, telephone, email, the full postal address, `openingHoursSpecification` for Tue to Sat and Sun, `sameAs` Facebook, an image, and `containedInPlace` naming Shepherd's Old Field Market. Add geo coordinates only if they are in the facts file. No `aggregateRating`, no `review` markup. `BreadcrumbList` on `/new`, `/meet-dawn` and `/visit`. `FAQPage` only as described in 4.9.
+- The build fails if any ReservedSlot, PLACEHOLDER or DRAFT fact remains.
+- The footer company line stays exactly the same as in demo mode.
+
+Both modes: `lang="en"`, exactly one h1 per page, headings in order with no skipped levels, footer column labels not h2, the dialog title not in the page outline, descriptive link text, alt text on every image that says what is shown ("Stiffany the mannequin in a black ribbed midi dress with a leopard belt"), Open Graph and Twitter tags per page with the existing 1200x630 image.
+
+Exact metadata:
 
 | Page | Title | Meta description | h1 |
-|---|---|---|---|
-| `/` | Women's Boutique in Leonardtown, MD \| Style by Dawn | Style by Dawn is a women's boutique inside Shepherd's Old Field Market in Leonardtown, MD. New looks every week, styled by Dawn. Text to hold a piece. | Women's boutique in Leonardtown, MD. Be your best you. |
-| `/new` | New Arrivals at Style by Dawn \| Leonardtown Boutique | See what is new this week at Style by Dawn in Leonardtown, MD: sweaters, shackets, denim, bags and holiday gifts. Text Dawn to hold your size. | New arrivals at Style by Dawn in Leonardtown |
-| `/meet-dawn` | Meet Dawn \| Style by Dawn, Women's Boutique in Leonardtown | Meet Dawn, who has run boutiques at Shepherd's Old Field Market since 2016 and will help you put the whole outfit together. Visit her in Leonardtown, MD. | Meet Dawn, owner of Style by Dawn in Leonardtown |
-| `/visit` | Visit Style by Dawn \| SOF Market, Duke St, Leonardtown | Visit Style by Dawn inside Shepherd's Old Field Market, 22725 Duke Street, Leonardtown, MD. Open Tuesday to Sunday. Get directions, call or text Dawn. | Visit Style by Dawn at Shepherd's Old Field Market, Leonardtown |
+|:-|:-|:-|:-|
+| `/` | Women's Boutique in Leonardtown, MD \| Style by Dawn | Style by Dawn is a women's boutique inside Shepherd's Old Field Market on Duke Street in Leonardtown, MD. Affordable fashion, styled by Dawn. | Women's boutique in Leonardtown, MD: Be your best you. |
+| `/new` | New Arrivals \| Style by Dawn, Leonardtown Boutique | See the latest pieces Dawn has posted from her Leonardtown boutique: sweaters, jackets, dresses, denim, bags and gifts. Ask her to hold one. | New at Style by Dawn |
+| `/meet-dawn` | Meet Dawn \| Style by Dawn, Leonardtown, MD | Dawn has run boutiques at Shepherd's Old Field Market in Leonardtown since it opened in 2016. Meet the owner of Style by Dawn and Stiffany. | Meet Dawn, owner of Style by Dawn |
+| `/visit` | Visit Style by Dawn \| SOF Market, Duke St, Leonardtown | Find Style by Dawn at 22725 Duke Street, Leonardtown, MD 20650, inside SOF Market. Open Tue to Sat 10 AM to 7 PM, Sun 11 AM to 5 PM. | Visit Style by Dawn in Leonardtown |
 
-Exactly one `<h1>` per page, server-rendered; the logo is never the h1. The first paragraph on each page says what and where. Headings step down in order. Name, address and phone as text in the footer and on `/visit`, exactly as in section 1. Write "Leonardtown" and "St. Mary's County" as text. Title length 50 to 60 is a display guideline, not a ranking rule.
+Targets: Lighthouse SEO 100 in live mode. In demo mode SEO is expected near 69 because of noindex; that is correct, do not "fix" it. Performance, Accessibility and Best Practices 90 or higher on all four pages in both modes, mobile preset.
 
-**What Lighthouse checks (all must pass in live mode):** page not blocked from indexing, a title, a meta description, a 200 status, descriptive link text (every link says where it goes, no bare "learn more" or "click here", icon-only links get an `aria-label`), crawlable links (real `href`s; anything that opens the Hold Request or a modal is a `<button>`), a valid robots.txt, alt text on every image, no hreflang, and a self-referencing canonical on every page built from `NEXT_PUBLIC_SITE_URL`. Also `<html lang="en">` and a viewport tag.
+## 8. `npm run check`, screenshots, reviews, Lighthouse
 
-**Structured data (JSON-LD, server-rendered, must validate):**
-- `ClothingStore` with name, telephone, email, url, image (`01`), logo (the monogram), address, `openingHoursSpecification`, `containedInPlace` (`Place` named "Shepherd's Old Field Market"), `sameAs` (Facebook, Instagram), `hasMap` (a Google Maps link for the address). Geo coordinates: `// DRAFT: copy from her Google profile`, omit until known.
-- `BreadcrumbList` on `/new`, `/meet-dawn` and `/visit`.
-- `FAQPage` is optional (Google retired FAQ rich results in May 2026). Keep the visible FAQ either way, because shoppers and AI answers read it.
-- **Never** add `aggregateRating` or `review` markup about the business, even though the Facebook reviews are real. Google does not show stars for reviews a business publishes about itself. Reviews appear only as plain attributed text with month and year and a link to the source.
-- Validate: use a schema.org validator if reachable, otherwise parse every block and check required properties by hand, and say which you did.
+### 8.1 The check script
 
-**`public/llms.txt` (live mode only):** Markdown with a top heading, a one-line summary, and proper links to the four pages and the facts. Do not describe it to anyone as something that makes AI recommend her.
+Add `npm run check`. It builds, starts the production server, crawls the four pages plus the 404 and exits non-zero on any failure. It must test:
 
-**`SEO-LAUNCH.md`** in the repo root:
-- Set `NEXT_PUBLIC_SITE_MODE=live` and `NEXT_PUBLIC_SITE_URL` to the real domain in Vercel, redeploy, confirm the robots meta, the absent `X-Robots-Tag`, the sitemap and `llms.txt`.
-- There is no old site, so no redirects are needed. Redirect or retire the preview address.
-- The Google Business Profile should link to the home page `/`. Its "Add website" slot is empty today.
-- Make name, address and phone identical everywhere: Google Business Profile, Apple Business, Bing Places, Yelp (which lists the other phone number), the SOF Market vendor page and Facebook. Decide which phone number is the real one first.
-- Request indexing in Google Search Console and submit the sitemap in Search Console and Bing Webmaster Tools. Confirm the host's bot protection is not blocking search or AI search crawlers.
-- Replace every DRAFT item and the review placeholder.
-- One honest line for Dawn: "The site is technically complete. Ranking from here depends mostly on your Google profile, getting Google reviews (you have none yet), consistent listings and links."
+1. Exactly one h1 per page; no skipped heading levels; no h2 inside the footer; no dialog heading in the closed-page outline.
+2. Every internal link and in-page anchor resolves (status 200, target id exists).
+3. No em dash and no double hyphen in rendered text content, alt text, titles or meta descriptions (scan the rendered text, not CSS or source code).
+4. Every `img` has non-empty alt (or is explicitly decorative), width and height.
+5. No image is rendered wider than its natural width at 375, 768 and 1440 (headless browser measurement).
+6. Every `tel:`, `sms:` and `mailto:` value, the address, and the hours text match the facts file exactly.
+7. Title and meta description present, unique per page, title 60 characters or fewer, description 160 or fewer.
+8. No document level horizontal overflow at 320, 375, 414, 768, 1024, 1440.
+9. Mode checks. Demo: X-Robots-Tag present on a page, an image and `robots.txt`; noindex meta present; sitemap and llms.txt return 404. Live: none of the noindex signals; sitemap lists four URLs; llms.txt returns 200; BreadcrumbList on the three inner pages; ClothingStore on home without rating or review fields; zero ReservedSlot, PLACEHOLDER or DRAFT.
+10. In both modes the footer of every page contains the exact line "Built and operated by Lee Enterprises Unlimited."
+11. The hours function unit tests from 4.11 pass.
 
-## 8. Copy rules (strict)
+Run it in both modes and print the output.
 
-- **No em dashes or double hyphens anywhere.** Use periods and commas.
-- Short, warm, plain. Sound like Dawn: friendly, a little playful ("Where are my ball cap girls?!"), never salesy. Aim for half the words you first think of.
-- Her captions are quoted exactly in "Dawn's note" blocks. Never rewrite or extend them.
-- No hype words ("elevate", "curated", "seamless", "must-have", "luxury"). No fake stats, review counts, awards or "#1" claims, no brand names or prices beyond section 1.
-- Anything assumed gets a `// DRAFT` comment or a visible "Sample" or placeholder label.
+### 8.2 Screenshots you must look at
 
-## 9. Build order (tick the boxes in `implementation_kickstart.md`)
+After each of phases 2 to 5, capture full-page screenshots of every page at 1440 and 375 wide into `screenshots/` (plus the dialog on each step at both widths, the open mobile menu, and a first-viewport crop at 375x667 and 1440x800 of the home page). Open and view each image. Write down what looks wrong (spacing, alignment, soft photos, repeated photos, empty areas, anything overlapping) and fix it before moving on. A screenshot you did not open does not count.
 
-At the start of each phase, re-read the matching part of `BUILD-SPEC.md`. At the end of each phase: run `npm run check` and print its output, take Playwright screenshots at 1440px and 375px (install the browser with `npx playwright install chromium` if missing; if it cannot install, use any available Chromium and say which), look at them yourself, fix the three weakest things, commit.
+### 8.3 Two independent reviews
 
-**`npm run check`** is a script you write in Phase 1 and run every phase. It tests: one h1 per page; no broken internal links; no leftover unfilled template braces, "lorem" or placeholder text other than the labelled ones; zero em dashes and zero `--` in rendered text; alt text and width and height on every image; every phone number and email in the rendered pages matches `lib/business.ts`; and, in live mode, zero DRAFT markers. It exits non-zero on any failure.
+After phase 5, start a fresh subagent with no context except the screenshots folder, the deployed or local URL and this brief: "Score this boutique site as an award juror, out of 10 in each of design (weight 40), usability (30), creativity (20), content (10). List every flaw you can see, worst first, with the page and viewport." Apply one round of fixes for everything it lists that is valid. Retake screenshots.
 
-- [ ] Phase 1: scaffold, print installed versions, tokens in `@theme`, fonts, wordmark SVG script, the `/palette-board` board (screenshot and fix), nav, footer, `npm run check`.
-- [ ] Phase 2: **the hero with The Rail**, polished on a 375px phone first, then desktop. Then the proof strip. **Independent review 1:** a fresh subagent that has not seen the build scores the hero screenshots as an award juror would (design 40, usability 30, creativity 20, content 10) and names the three weakest things. Fix them, one round only.
-- [ ] Phase 3: **Where are you headed?** styler, Stiffany band.
-- [ ] Phase 4: New this week bento, holiday band, reviews, FAQ, final band. The home page is finished and polished before any inner page starts.
-- [ ] Phase 5: the Hold Request with every pre-fill wired, the honest last step, the mobile sticky bar.
-- [ ] Phase 6: `/new` with filters and lightbox, `/meet-dawn`, `/visit` with the tap-to-load map, the `/contact` redirect, the 404 page.
-- [ ] Phase 7: everything in section 7: the launch switch and header, titles, descriptions, h1s, canonicals, JSON-LD (validated), robots, sitemap, `llms.txt`, OG image, favicon, the live-mode build guard, `SEO-LAUNCH.md`. Delete `/palette-board`.
-- [ ] Phase 8: Lighthouse 13 (print the version), mobile and desktop, against a production build (`next build` then `next start`), never the dev server. Live mode first, locally: `NEXT_PUBLIC_SITE_MODE=live NEXT_PUBLIC_SITE_URL=http://localhost:3000` (temporarily allow DRAFTs for this local run only with `ALLOW_DRAFT_IN_LIVE=1`, and say so). Run the home page and one page of each type. SEO must be 100, the other three 90 or higher; Agentic Browsing is reported as information only. Then demo mode: SEO is expected to read about 69, with "Page is blocked from indexing" the only failing audit. Print the real numbers. If Lighthouse cannot run, say so and list what you checked by hand. Never estimate a score. Print the response headers of the home page and of one image in demo mode to prove `X-Robots-Tag`.
-- [ ] Phase 9: **Independent review 2:** a fresh subagent scores the 1440 and 375 screenshots of one page of each type as an award juror (same weights), names the three weakest things, and runs a fact audit: every number, name, claim, date and quote on the built pages is checked against section 1. Fix, one round only. Keyboard-only pass and a 200% zoom pass. Final commit, ready for a GitHub push and a Vercel import as its own project.
+Then start a second fresh subagent with the same scoring brief plus a fact audit: every statement on every page is compared against the facts file; any claim without a source, any invented detail, any time claim that a static site cannot keep, is listed. Apply one round of fixes. Target a weighted score of 8.0 or higher from the second review. Print both score tables and the lists of what was fixed.
 
-## 10. Final review checklist
+### 8.4 Lighthouse and header check
 
-- [ ] The hero alone would sell the job. The Rail settles once, swings naturally and browses by drag, swipe, arrows and keys. On a 375px screen the headline and "Hold it for me" are visible without scrolling, and real proof (photo `01`, the 2016 line, Jessica's review) sits within the first two screens.
-- [ ] The styler shows only real looks and Dawn's exact captions, works with mouse, touch and keyboard, and is not gated.
-- [ ] Every "Hold it for me" opens the Hold Request with the right pre-fill. The last button names the real action, the success message appears only after the tap, and desktop gets Copy and email.
-- [ ] Every item in "Things only this business has" is on the site.
-- [ ] Zero em dashes, zero "--", zero stock or AI-generated images, zero invented facts, prices, sizes or reviews. The review placeholder is empty and labelled.
-- [ ] Two fonts, the palette tokens only, signature motion in two places, no cursor effects or loading intro.
-- [ ] Every nav link resolves. No page is thin or built on guesses.
-- [ ] Mobile at 375px: no overflow, the burger works, the sticky bar works and never covers focus.
-- [ ] Demo mode serves `noindex, nofollow` in the meta and the `X-Robots-Tag` header, no sitemap, no `llms.txt`, and the concept line. Live mode serves `index, follow`, the sitemap, `llms.txt`, no concept line, and refuses to build with DRAFTs.
-- [ ] The OG image and favicon are hers, not a framework default.
-- [ ] Lighthouse SEO 100 in live mode, mobile and desktop, on the home page and one page of each type. Performance, Accessibility and Best Practices 90 or higher. Demo mode fails only the indexing audit.
-- [ ] One h1 per page with the service and the town. Titles and meta descriptions unique. JSON-LD validates and contains no rating or review markup.
-- [ ] Screenshots at 1440 and 375 cover one page of each type. Keyboard-only and 200% zoom passes done.
+Run Lighthouse with the mobile preset on all four pages in demo mode and again in live mode (local production build is fine). Print a table: page, mode, Performance, Accessibility, Best Practices, SEO, LCP, CLS, TBT. Fix anything under target and rerun.
 
-## 11. When you finish
+Print a header check for demo mode: the response headers of `/`, one image URL, `/robots.txt` and a missing URL, showing X-Robots-Tag on each (`curl -sI`). Print the same for live mode showing it absent.
 
-Print in the conversation: the installed versions of Next.js, React and Tailwind; the Lighthouse version and the scores for all four scored categories in both modes, mobile and desktop, per page tested; the header check output; the last `npm run check` output; the structured-data validation result and how it was validated; the title, description and h1 of each page; desktop and mobile screenshots of the hero, the styler, the Hold Request and `/visit`; both independent review scores and what you fixed; and the list of every DRAFT, placeholder and TODO item for Dawn to confirm or supply: the real phone number ((301) 461-3147 vs (301) 481-7914), whether holds are OK, the size range she stocks, the "Dawn's Style" Facebook page, Style House on the site or not (and the "24/7" wording), the caption for photo `08`, AnnMarie's review date, parking, the geo coordinates, a portrait of Dawn, her logo file, unwatermarked photo originals, prices if she wants them shown, and real Google reviews.
+## 9. Content and code hygiene
+
+- One facts file (for example `content/facts.ts`) is the only source for name, address, phone, email, hours, links, reviews and DRAFT flags. Components import from it; no fact is typed twice.
+- One content file per collection: looks, pieces (with category, caption, photo id, optional `postedOn`), seasonal module.
+- No em dashes or double hyphens in any visible copy. Sentence case for headings. Plain words. Keep Dawn's own exclamation marks only inside her quotes.
+- No competitor or other shop names besides Shepherd's Old Field Market and Style House on Park Avenue.
+- Do not add stock photos, AI images, icons that imitate photos, or redrawn logos. Icons: one small outline set, 1.5px stroke, sage-ink or ink.
+- Do not deploy to production or change Vercel settings unless the project is already wired to deploy on push; if it is, push only after all checks pass.
+
+## 10. Phased build order (commit after each)
+
+1. Foundations. Version check and any upgrade, facts and content files, photo manifest, `@theme` tokens, type scale, `Print` and `ReservedSlot` components, the mode switch. Build a private `/palette` route (excluded from nav, noindex in both modes, excluded from the sitemap) that shows the colour swatches with their contrast pairs, the type scale, buttons, chips, a print and the reserved slot. Screenshot it and check it against section 3 before going further.
+2. Header, home hero and lookbook rail, mobile sticky bar. Check the first viewport at 375x667 and 1440x800.
+3. Remaining home sections in page order, the dialog and the hours function.
+4. Inner pages: `/new`, `/visit`, `/meet-dawn`, plus the 404 page in the same style.
+5. Polish and QA: reveals, view transitions, the full section 6 checklist, `npm run check` in both modes.
+6. Reviews, Lighthouse, header check, final fixes, hand-back.
+
+Fallback for the hardest effect: if the Stiffany veil reveal cannot be made smooth and shift-free within two focused attempts, ship the static version (the whole photo at true size with the two step captions and the hold button) and say so in the hand-back. For the rail, if drag to scroll interferes with link clicks or vertical scrolling, remove the drag layer and keep native scroll with the two buttons.
+
+## 11. Hand-back format
+
+Reply with, in this order:
+
+1. One paragraph: what changed and what the site now feels like.
+2. Versions in use (Node, Next.js, React, Tailwind).
+3. Before and after numbers: home scroll length at 375, first-load JS, request count.
+4. The Lighthouse table for both modes.
+5. `npm run check` output for both modes.
+6. The header check output.
+7. Both review score tables and the fixes made after each.
+8. A list of every DRAFT fact and every ReservedSlot still present in demo mode (these are what Dawn must supply before launch).
+9. Anything that used a fallback, and why.
+10. The exact command or variable change that launches the site live.
+11. Paths to the final screenshots.
+
+## 12. Final checklist (all must be true before you hand back)
+
+- [ ] BUILD-SPEC.md, CLAUDE.md and implementation_kickstart.md exist; every phase box is ticked; one commit per phase.
+- [ ] Tokens match section 3; only listed contrast pairs are used.
+- [ ] No photo above natural width; no photo repeated on a page; no pin dots, caption pills, hanger art or rotated stacks remain.
+- [ ] Clothes visible in the first viewport at 375x667 and 1440x800.
+- [ ] Only three kinds of uppercase label remain.
+- [ ] One mobile sticky bar; no back-to-top float; nothing overlaps.
+- [ ] Occasion tabs padded and aligned; no panel shift.
+- [ ] Dialog: fixed size, three matching progress segments, honest final panel, success text only after a tap.
+- [ ] `/visit`: correct open or closed status after hours; no drawn map; click-to-load map works.
+- [ ] No PLACEHOLDER boxes; ReservedSlot only in demo; live build fails on leftovers.
+- [ ] Header and footer use the same wordmark.
+- [ ] Footer company line still reads "Built and operated by Lee Enterprises Unlimited." in both modes, untouched.
+- [ ] One h1 per page with the exact text in section 7; titles and descriptions match.
+- [ ] Demo mode hidden from search on every response; live mode fully indexable with sitemap, llms.txt and breadcrumbs.
+- [ ] Section 6 checklist fully verified; Lighthouse targets met; both reviews done and fixes applied.
+- [ ] Every statement on the site traces to the facts file.
