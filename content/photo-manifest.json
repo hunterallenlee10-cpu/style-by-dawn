@@ -1,0 +1,174 @@
+{
+  "generated": "scripts/photo-manifest.mjs",
+  "rule": "CSS width <= printMax (natural / 2); never above natural width",
+  "photos": {
+    "10": {
+      "file": "10-cable-cardigan-window-velvet-hat.jpg",
+      "src": "/images/10-cable-cardigan-window-velvet-hat.jpg",
+      "width": 853,
+      "height": 1211,
+      "printMax": 426,
+      "kb": 342
+    },
+    "11": {
+      "file": "11-window-aztec-maxi-and-denim-jacket.jpg",
+      "src": "/images/11-window-aztec-maxi-and-denim-jacket.jpg",
+      "width": 1092,
+      "height": 1092,
+      "printMax": 546,
+      "kb": 416
+    },
+    "12": {
+      "file": "12-merry-and-bright-snapback-caps.jpg",
+      "src": "/images/12-merry-and-bright-snapback-caps.jpg",
+      "width": 1092,
+      "height": 1092,
+      "printMax": 546,
+      "kb": 322
+    },
+    "13": {
+      "file": "13-250-years-of-freedom-tee-star-hat.jpg",
+      "src": "/images/13-250-years-of-freedom-tee-star-hat.jpg",
+      "width": 967,
+      "height": 1211,
+      "printMax": 483,
+      "kb": 379
+    },
+    "14": {
+      "file": "14-plaid-shackets-rust-hat-wall.jpg",
+      "src": "/images/14-plaid-shackets-rust-hat-wall.jpg",
+      "width": 1092,
+      "height": 1092,
+      "printMax": 546,
+      "kb": 332
+    },
+    "15": {
+      "file": "15-sherpa-quarter-zips-buffalo-check-backpacks.jpg",
+      "src": "/images/15-sherpa-quarter-zips-buffalo-check-backpacks.jpg",
+      "width": 1092,
+      "height": 1092,
+      "printMax": 546,
+      "kb": 363
+    },
+    "16": {
+      "file": "16-muk-luks-slipper-boots.jpg",
+      "src": "/images/16-muk-luks-slipper-boots.jpg",
+      "width": 1092,
+      "height": 1092,
+      "printMax": 546,
+      "kb": 264
+    },
+    "17": {
+      "file": "17-olive-vest-floral-top-closeup.jpg",
+      "src": "/images/17-olive-vest-floral-top-closeup.jpg",
+      "width": 1092,
+      "height": 1092,
+      "printMax": 546,
+      "kb": 236
+    },
+    "18": {
+      "file": "18-zebra-totes-wide-leg-jeans.jpg",
+      "src": "/images/18-zebra-totes-wide-leg-jeans.jpg",
+      "width": 1092,
+      "height": 1092,
+      "printMax": 546,
+      "kb": 353
+    },
+    "19": {
+      "file": "19-denim-table-graphic-tees-wall.jpg",
+      "src": "/images/19-denim-table-graphic-tees-wall.jpg",
+      "width": 874,
+      "height": 874,
+      "printMax": 437,
+      "kb": 288
+    },
+    "20": {
+      "file": "20-denim-stack-closeup.jpg",
+      "src": "/images/20-denim-stack-closeup.jpg",
+      "width": 874,
+      "height": 874,
+      "printMax": 437,
+      "kb": 201
+    },
+    "21": {
+      "file": "21-blue-embroidered-crossbody-bag.jpg",
+      "src": "/images/21-blue-embroidered-crossbody-bag.jpg",
+      "width": 966,
+      "height": 1211,
+      "printMax": 483,
+      "kb": 426
+    },
+    "01": {
+      "file": "01-storefront-style-by-dawn-sign.jpg",
+      "src": "/images/01-storefront-style-by-dawn-sign.jpg",
+      "width": 1268,
+      "height": 952,
+      "printMax": 634,
+      "kb": 415
+    },
+    "02": {
+      "file": "02-storefront-sign-alt-angle.jpg",
+      "src": "/images/02-storefront-sign-alt-angle.jpg",
+      "width": 1078,
+      "height": 952,
+      "printMax": 539,
+      "kb": 318
+    },
+    "03": {
+      "file": "03-stiffany-black-ribbed-dress-then-cream-coat-diptych.jpg",
+      "src": "/images/03-stiffany-black-ribbed-dress-then-cream-coat-diptych.jpg",
+      "width": 1092,
+      "height": 1092,
+      "printMax": 546,
+      "kb": 274
+    },
+    "04": {
+      "file": "04-stiffany-taupe-ribbed-dress-cream-coat.jpg",
+      "src": "/images/04-stiffany-taupe-ribbed-dress-cream-coat.jpg",
+      "width": 967,
+      "height": 1211,
+      "printMax": 483,
+      "kb": 324
+    },
+    "05": {
+      "file": "05-three-fall-looks-at-shop-door-sign.jpg",
+      "src": "/images/05-three-fall-looks-at-shop-door-sign.jpg",
+      "width": 907,
+      "height": 1211,
+      "printMax": 453,
+      "kb": 334
+    },
+    "06": {
+      "file": "06-pink-plaid-shacket-mannequin-at-sign.jpg",
+      "src": "/images/06-pink-plaid-shacket-mannequin-at-sign.jpg",
+      "width": 1092,
+      "height": 1092,
+      "printMax": 546,
+      "kb": 342
+    },
+    "07": {
+      "file": "07-white-utility-jacket-and-black-dress.jpg",
+      "src": "/images/07-white-utility-jacket-and-black-dress.jpg",
+      "width": 967,
+      "height": 1211,
+      "printMax": 483,
+      "kb": 242
+    },
+    "08": {
+      "file": "08-taupe-cardigan-crossbody-wide-leg-jeans.jpg",
+      "src": "/images/08-taupe-cardigan-crossbody-wide-leg-jeans.jpg",
+      "width": 967,
+      "height": 1211,
+      "printMax": 483,
+      "kb": 282
+    },
+    "09": {
+      "file": "09-green-cardigan-velvet-witch-hat.jpg",
+      "src": "/images/09-green-cardigan-velvet-witch-hat.jpg",
+      "width": 967,
+      "height": 1211,
+      "printMax": 483,
+      "kb": 320
+    }
+  }
+}

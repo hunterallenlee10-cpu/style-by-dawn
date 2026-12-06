@@ -1,134 +1,129 @@
-# Implementation kickstart: Style by Dawn
+# Implementation kickstart: Style by Dawn upgrade ("String Lights on Duke Street")
 
-## Installed versions (printed in Phase 1)
-- Next.js 16.4.6 (App Router, Turbopack, `cacheComponents: true`, `partialPrefetching: true`)
-- React 19.3.1 / React DOM 19.3.1
-- Tailwind CSS 4.3.5 via `@tailwindcss/turbopack`
-- TypeScript 5.9.3 (Next 16 requires TS 5.1+; TS 7 is not used)
-- lucide-react 1.73.0, @vercel/analytics 2.0.1, Lighthouse 13.6.0, sharp 0.35.5, opentype.js 2.0.0
+The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/previous-build-log.md`.
 
-## Notes from the bundled Next 16 docs (node_modules/next/dist/docs)
-- `params` / `searchParams` are Promises. `middleware` is `proxy`. `next lint` is gone (ESLint CLI).
-- `next/image`: `priority` is deprecated, use `preload` (only on the first rail card). `qualities` default is `[75]`.
-- Cache Components: anything time based (today's hours, day chips) runs in client code after mount, never during prerender.
-- Activity keeps hidden routes mounted, so the Hold Request lives in the root layout and closes on route change.
-- `<ViewTransition>` from `react` gives page crossfades with no config.
+## Versions (printed at the start)
+- Node 22.23.5, Next.js 16.4.6, React 19.3.1, Tailwind CSS 4.3.5. No motion library installed (CSS only).
+- Already on Next 16, React 19 and Tailwind 4, so no upgrade (BUILD-SPEC 2.5).
 
-## Plan
-1. Assets: `public/images/raw/` (21 Drive originals, gitignored) are copied to `public/images/` at full size by `scripts/prepare-images.mjs`. Only `02` is changed: the left 15% is cropped (figure behind the glass). No EXIF or GPS was present.
-2. Facts live in `lib/business.ts` (source comment per fact). Photos, looks, occasions and tiles live in `lib/looks.ts`. Site mode and URLs in `lib/site.ts`.
-3. Wordmark: `scripts/make-wordmark.mjs` turns "Style" (Allura) and "BY DAWN" (Libre Caslon Display, 0.22em tracking) into SVG paths and writes `components/Wordmark.tsx` plus the "S" monogram used for the favicon, Apple icon and JSON-LD logo.
-4. Home sections, one file each in `components/sections/`. Signature motion only in `components/Rail/` and `components/Styler/` (plain CSS keyframes and transitions, no motion library).
-5. Hold Request: context provider in the root layout, flow component lazy loaded on first open, inline on `/visit#contact`.
-6. SEO: launch switch (`NEXT_PUBLIC_SITE_MODE`), `X-Robots-Tag` via `headers()`, robots, sitemap, llms.txt route, JSON-LD, OG image, icons, live-mode guard (`scripts/guard-live.mjs` runs before `next build`).
-7. `npm run check` (`scripts/check.mjs`) crawls a running server with Playwright and fails on any rule break.
+## Phases (BUILD-SPEC section 10)
+- [x] Phase 1: Foundations. Facts and content files, photo manifest, `@theme` tokens, type scale, `Print` and `ReservedSlot`, the mode switch, the private `/palette` route.
+- [x] Phase 2: Header, home hero and lookbook rail, mobile sticky bar. First viewport at 375x667 and 1440x800.
+- [x] Phase 3: Remaining home sections in page order, the dialog and the hours function.
+- [x] Phase 4: Inner pages: `/new`, `/visit`, `/meet-dawn`, the 404 page.
+- [x] Phase 5: Polish and QA: reveals, view transitions, the section 6 checklist, `npm run check` in both modes.
+- [x] Phase 6: Reviews, Lighthouse, header check, final fixes, hand-back.
 
-## Design tokens (all in `app/globals.css` `@theme`)
-| Token | Hex | OKLCH |
-|---|---|---|
-| linen | #FAF6F0 | oklch(97.46% 0.0090 78.28) |
-| petal | #F3E7E3 | oklch(93.63% 0.0142 39.42) |
-| sage (band) | #DCE5DD | oklch(91.28% 0.0144 148.77) |
-| mint (sign) | #B8CABD | oklch(82.16% 0.0266 154.37) |
-| rose (primary) | #9B4555 | oklch(50.62% 0.1156 10.57) |
-| rose-deep (hover) | #7F3343 | oklch(43.11% 0.1061 9.65) |
-| green (shop green) | #3F5747 | oklch(43.20% 0.0394 155.24) |
-| espresso (text) | #2A211E | oklch(25.72% 0.0150 39.27) |
-| barnwood (muted text) | #6A5A54 | oklch(48.14% 0.0231 41.65) |
-| seam (border) | #E5D8D0 | oklch(89.05% 0.0181 53.95) |
-| wood (rail only) | #785450 | oklch(48.34% 0.0489 26.13) |
-| success / error | #3F6B4F / #A3322F | oklch(48.73% 0.0668 155.13) / oklch(48.62% 0.1493 25.92) |
-| on-rose | #FFF9F5 | oklch(98.56% 0.0084 56.32) |
+## Section 6 checklist
+- [x] Every image has width and height (check item 4 on every page). CLS 0 to 0.004 on all four pages (Lighthouse mobile, both modes).
+- [x] Nothing invisible at load; without JS every page shows all text, photos, tab panels, FAQ answers (native details) and links (probe: 0 hidden elements on all four pages).
+- [x] No horizontal overflow at 320, 375, 414, 768, 1024, 1440 (check item 8, all pages).
+- [x] Fixed elements are only the skip link (off-screen until focused), the header, the mobile bar, and the open dialog or menu.
+- [x] Header and bar never cover a focused element (tab pass at 375 with smooth scroll off; the bar steps aside near the footer).
+- [x] Focus rings: berry-deep with paper offset on light surfaces, bulb on pine.
+- [x] Every tap target at least 44 by 44 (probe at 375 on all pages: 0 under). The company line keeps its exact markup; its hit area grows by inline padding in CSS only.
+- [x] Keyboard pass: skip link lands on the first rail print; rail links, tabs (arrows, Home, End), tiles, dialog steps, FAQ, map button. Focus returns to the opener when the dialog closes.
+- [x] 200% zoom at 1280 (640 CSS px) and 400% at 320 (320 CSS px): no overflow, nothing clipped.
+- [x] Reduced motion: no tilt, no veil or wipe, scroll-behavior auto, no reveals.
+- [x] Dialog: native showModal (focus trapped, background inert), Escape closes, focus returns, fixed frame, 305px wide at 320 with no inner overflow.
+- [x] Every internal link and anchor resolves (check item 2); tel, sms and mailto from the facts file (item 6).
+- [x] next/image AVIF or WebP with real `sizes`; first two rail prints eager with fetchPriority high; the rest lazy.
+- [x] No photo above its natural width or printMax at 375, 768 and 1440 (check item 5).
+- [x] Two font families through next/font with adjusted fallbacks.
+- [x] JS budget: home first-load about 159 KB gzipped (the 39 KB legacy polyfill is `noModule` and never downloaded by current browsers; the dialog and map chunks load later). No motion library.
+- [x] Mobile profile (Lighthouse 13.6 mobile): Performance 91 to 100, Accessibility 100, Best Practices 100 in both modes; SEO 100 in live (69 in demo is the intended noindex).
+- [x] No console errors or hydration warnings (check, all pages).
+- [x] Home at 375: 7,434px (was about 10,285px).
 
-Contrast (computed by `scripts/oklch.mjs`): espresso on linen 14.61, on petal 13.00, on sage 12.21; barnwood on linen 6.09, petal 5.42, sage 5.09; on-rose on rose 5.96, on rose-deep 8.19; rose on linen 5.78; green on linen 7.32.
+## Log
 
-Type: Libre Caslon Display 400 (display), Instrument Sans 400 to 600 (body). Scale: label, body, lead, h3, h2, h1, display as `clamp()` steps from the spec. Radius 6px. 8px spacing grid. Section padding 72px mobile, 112 to 128px desktop.
+### Phase 1: foundations
+- Branch merged with `main` first so the baseline matches the deployed site (main had the footer credit line "Built and operated by Lee Enterprises Unlimited." with its link; it is kept word for word).
+- Photo manifest (`content/photo-manifest.json`): the 21 photos are 853 to 1268px wide, not the 264 to 448px the brief assumed. A detail test (downscale, upscale, compare) shows almost no detail above about 0.6 of their width, so they behave like phone shots resized up. Rule used: CSS width never above the natural width (spec) and, stricter, never above `printMax` = half the natural width, so a 2x screen draws one file pixel per device pixel. Every photo goes through `components/Print.tsx`.
+- Facts moved to `content/facts.ts` (source beside each). Sources checked for the items the brief questioned: "grew up in St. Mary's County" (BayNet), Instagram (IG bio), "a block off the square" (FB posts), piece names (Hunter's photo map, kept in `docs/previous-build-spec.md`). Five DRAFT facts in a `drafts` list: captionBasics, secondShop, logo, dawnPhoto, googleReviews.
+- Collections: `content/photos.ts`, `content/looks.ts`, `content/pieces.ts`, `content/seasonal.ts`. Hold logic in `lib/hold.ts`. Shared hours function `lib/hours.ts`, 7 unit tests pass (`npm run test:hours`).
+- Tokens, type scale, radius, shadow and easing in `app/globals.css` `@theme`. All 28 spec contrast pairs verified with `lib/contrast.ts`; six extra pairs (hover text, focus rings, outline buttons on sage-tint) computed and added to BUILD-SPEC 3.1 first.
+- `/palette` built and viewed (screenshots/phase1/palette-1440.png): swatches, every pair with its ratio, the seven type steps, buttons and chips on paper and pine, a print, the reserved slot, both string-light tones. Matches section 3.
+- Demo mode: robots.txt disallows everything; sitemap.xml and llms.txt return 404; X-Robots-Tag on every path. Live build guard reads the `drafts` list.
 
-## Checklist (section 9)
-- [x] Phase 1: scaffold, print installed versions, tokens in `@theme`, fonts, wordmark SVG script, the `/palette-board` board (screenshot and fix), nav, footer, `npm run check`.
-- [x] Phase 2: the hero with The Rail (375 first, then desktop), the proof strip, independent review 1 and one round of fixes.
-- [x] Phase 3: Where are you headed? styler, Stiffany band.
-- [x] Phase 4: New this week bento, holiday band, reviews, FAQ, final band. Home page finished.
-- [x] Phase 5: the Hold Request with every pre-fill wired, the honest last step, the mobile sticky bar.
-- [x] Phase 6: `/new` with filters and lightbox, `/meet-dawn`, `/visit` with the tap-to-load map, the `/contact` redirect, the 404 page.
-- [x] Phase 7: launch switch and header, titles, descriptions, h1s, canonicals, JSON-LD (validated), robots, sitemap, `llms.txt`, OG image, favicon, live-mode build guard, `SEO-LAUNCH.md`. Delete `/palette-board`.
-- [x] Phase 8: Lighthouse 13 on a production build, live mode then demo mode, mobile and desktop. Header proof.
-- [x] Phase 9: independent review 2 with fact audit, one round of fixes, keyboard-only and 200% zoom passes, final commit.
+### Phase 2: header, hero, rail, sticky bar
+- Header: the footer's SVG wordmark (generated from the sign's two fonts, no raster plaque), nav centre with berry underline and `aria-current`, one berry button. Fixed, 72px, 64px after scroll by transform (nothing below moves). Phones: 56px, wordmark and "Menu".
+- Mobile menu: native `<dialog>` full-height panel, links at text-h2, live status, call, text, directions. Tested: focus inside on open, Escape closes and returns focus to Menu, navigation closes it.
+- Hero: one h1 ("Women's boutique in Leonardtown, MD" caps label, hidden colon, "Be your best you." at text-display). Status line on the client only. Buttons on md and up; phones rely on the sticky bar.
+- Rail: six true-size prints (240px tall on desktop, 212px on phones, all well under printMax), fixed tilts from the content file, native scroll with snap, prev and next, mouse-only drag with a 6px threshold, scroll-timeline progress line. String lights above it.
+- Screenshots viewed (screenshots/phase2). Found and fixed: fifth print cut off with no peek of the sixth at 1440 (rail height 264 to 240); the h1 label wrapped to two lines at 375 (13px, tighter tracking on phones). First viewports: 1440x800 shows the whole rail and captions; 375x667 shows 212px of photo.
+- Hold dialog written now because the hero buttons open it: fixed 560 x min(600px, 90dvh) frame, bottom sheet at 88dvh on phones, three segments that match the counter.
 
-## Phase log
-- Phase 2, independent review 1 (fresh subagent, hero screenshots only): 68/100 (design 28/40, usability 20/30, creativity 13/20, content 7/10). Fixed: (1) the rail now shows hooks and about half the first card above the mobile bar (tighter hero spacing, smaller mobile hangers); (2) rail reads as a rod, not a slider (stroke-only hangers, no panel border, bleeds off the right edge on desktop, uniform 9:10 frames with per-photo crop focus that keeps every watermark whole, aligned tags, less dead space); (3) the weekly line's dot became a short mint rule, the nav plate is larger with a lighter frame. Not applied, because the spec fixes them: renaming "Hold it for me", rewriting Dawn's sub line, and photo-first proof order on phones (it would push the 2016 line and the review out of the first two screens).
-- Phase 3: styler deck ships as a real stacked deck (fallback not needed). Weekend easy holds 4 looks (05, 06, 11, 14) and A day in town adds 07 so every rail card opens a matching look; the spec says 1 to 3, noted here as a deliberate deviation.
+### Phase 3: home sections, dialog, hours
+- Page order: hero, proof strip, Stiffany (sage-tint), "Where are you headed?", "New on the racks.", gifts, "What shoppers say." (paper-deep), FAQ, closing band (pine) into the footer. No caps labels outside the three allowed places.
+- Photos on home, none twice: rail 04 06 05 08 11 18; Stiffany 03; tabs 07 14 09 (Dinner out links to Stiffany above, Holiday season links to the gifts below and shows 15 again only once the gifts module has left); New in 12 10 17 21 19 20; gifts 15 16; closing band 01.
+- Stiffany: static diptych without JS; with JS the coat half is veiled from the seam and stops above the watermark; "Add the coat" or scroll into the centre reveals it once; reduced motion skips the wipe.
+- Occasion tabs: real tablist (arrows, Home, End, roving tabindex), every tab an anchor to its panel. With JS the panels share one grid cell, so switching never moves the page (all five measure the same height). Without JS all five stack and show. Rail links select the matching tab and scroll the section heading into view.
+- New in: a contact sheet, two rows of three at 320px tall on desktop, two columns on phones. Each tile is one button that opens the dialog with the piece chosen.
+- Gifts: `content/seasonal.ts` `showUntil` (1 Jan 2027); a client gate removes it after that date.
+- Kind words: Jessica's second paragraph, De'Lores, AnnMarie (no date), Facebook link, demo reserved slot for the Google link.
+- FAQ: native details. Sizes, cost and online answers state nothing unconfirmed (they point to a text). The second shop question is DRAFT and absent in live mode. FAQPage JSON-LD in live mode holds only the two fully factual answers (where, hours).
+- Removed an unsourced line I had written ("Dawn answers her own phone") from the proof strip.
+- Screenshots viewed (screenshots/phase3, every dialog step and the menu). Fixed: Stiffany text now top-aligned with the photo; the New in sheet wrapped unevenly (now flex rows of three); a blank paper strip under the footer on phones (the strip the hidden bar leaves is now pine); home at 375 was 8,081px, now 7,434px (section padding 48px on phones, footer columns two-up, smaller phone prints in gifts and tabs, the call link shortened to "Call" on phones); rail clicks used to land with the heading hidden.
+- Checked: no console errors, no horizontal overflow at 320 to 1440, no-JS shows all panels and both Stiffany photos.
+- `app/globals.css` passed 500 lines; feature blocks moved to `app/styles/features.css` (screenshot identical).
 
-- Phase 8: Lighthouse 13.6.0 against production builds (next build, next start), mobile and desktop, home plus one page of each type. Live mode ran locally with NEXT_PUBLIC_SITE_MODE=live NEXT_PUBLIC_SITE_URL=http://localhost:3000 and ALLOW_DRAFT_IN_LIVE=1 (DRAFTs allowed for this local run only). First pass had home mobile at Performance 86 (LCP 3.5 s) and /meet-dawn, /visit at 93 and 94 (LCP 3.0 to 3.2 s). Fixes: dropped the unused wdth axis from Instrument Sans (56 KB to 29 KB), exact sizes so phones fetch 640w, and on phones the /visit address and hours card comes before the photo and the /meet-dawn header photo became a 58% inset, so the LCP is text that paints before the framework scripts.
+### Phase 4: inner pages
+- Shared `components/PineStrip.tsx` ("Come say hello.", status, address, Hold it for me, Get directions) ends `/new` and `/meet-dawn` and flows into the footer.
+- `/new`: exact h1 and lede; filter chips are `?c=` links (work without JS) with `aria-pressed`; with JS they swap in place (chips moved 0px in the test); polite "Showing N pieces". Contact sheet of 264px columns (four at 1440, two at 375). Each tile is one button; the dialog opens on the size step with the piece and its "Text Dawn about this" link. No dates shown (no `postedOn` is known). The static shell renders all 19; a filtered URL streams its list into the same place.
+- `/visit`: exact h1 and lede, status, Get directions and Ask Dawn to hold something. Storefront photo 02 (01 stays on home) with "Come on in, the door is open."; "Getting here" uses only the sourced "a block off the square". Hours table Tuesday first, tabular numbers, a client-only Today marker. Call, Text, Email as three equal buttons. Map card on sage-tint: address, Open in Google Maps, Open in Apple Maps, and a fixed 16:10 box whose "Show the map here" loads the Google iframe in place (0 Google requests before the click, 0px height change after). Phone order: status and buttons, hours, storefront, map.
+- `/meet-dawn`: exact h1 and lede; prose from sourced facts only (St. Mary's County, a block off the square); the aim as a Caslon pull quote; the three steps (Caslon numerals, sans text, each backed by her caption or Jessica's review; the DRAFT basics caption is not used); a Stiffany paragraph with photo 04 (home uses 03) and a link to the home section; demo reserved slot 320 by 400 for Dawn's photo; Style House sentence marked DRAFT and absent in live mode.
+- BreadcrumbList JSON-LD on all three in live mode.
+- Screenshots viewed (screenshots/phase4). Fixed: the map card left a large empty sage box at 1440 (now address and links beside the 16:10 map box); the Style House line sat alone (now inside the intro prose); the status line showed twice in a row on phones on /visit.
+- Checked: one h1 per page, no console errors (only the expected 404 status on the 404 page), focus returns to the tile after the dialog closes, the bar hides when the footer is in view on short pages.
 
-Live mode:
+### Phase 5: polish and QA
+- `scripts/check.mjs` rewritten to BUILD-SPEC 8.1 (277 lines): builds, starts on :3100, crawls the four pages and a 404, checks items 1 to 11 plus no photo twice per page, storefront placement, home length at 375 and console errors. `--live` also runs the live guard and `scripts/validate-jsonld.mjs` (now knows FAQPage).
+- Demo: 162 of 162 checks pass. Live: 165 of 166; the one failure is the live guard, which correctly refuses while five facts are DRAFT (captionBasics, secondShop, logo, dawnPhoto, googleReviews). Those need Dawn; the rest of the live checks run on a QA build made with ALLOW_DRAFT_IN_LIVE=1.
+- Fixed in this phase: footer "Visit" link and the company link were under 44px; the tab panels no longer take focus (they hold buttons); CSS reveals now applied to photos below the first viewport (New in, gifts, closing band, /new after the first row, the /meet-dawn Stiffany print).
+- Screenshots in screenshots/phase5 (all pages at 1440 and 375, the dialog steps, the menu, first-viewport crops), viewed.
 
-| Page | Form | Perf | A11y | Best Pr. | SEO | LCP | CLS | TBT | Failing (a11y/BP/SEO) |
-|---|---|---|---|---|---|---|---|---|---|
-| / | mobile | 100 | 100 | 100 | 100 | 0.9 s | 0 | 60 ms | none |
-| /new | mobile | 100 | 100 | 100 | 100 | 0.9 s | 0 | 90 ms | none |
-| /meet-dawn | mobile | 100 | 100 | 100 | 100 | 0.9 s | 0 | 70 ms | none |
-| /visit | mobile | 99 | 100 | 100 | 100 | 0.9 s | 0 | 120 ms | none |
-| / | desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 | 0 ms | none |
-| /new | desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 | 0 ms | none |
-| /meet-dawn | desktop | 100 | 100 | 100 | 100 | 0.6 s | 0 | 0 ms | none |
-| /visit | desktop | 100 | 100 | 100 | 100 | 0.6 s | 0 | 0 ms | none |
+### Phase 6: reviews, Lighthouse, header check
+- Review 1 (fresh subagent, award-juror brief): design 6.5, usability 7.0, creativity 7.5, content 6.0, weighted 6.8. Fixes applied:
+  - "Something fun" now shows the zebra totes (18); the rail's sixth print is the green cardigan (09). Each rail caption names the tab it opens, with a down arrow.
+  - Dialog: "See my message" stays in view at the bottom of step 3; the counter reads "Ready to send" on the message; each step starts scrolled to the top.
+  - Stiffany: the veil text fades before the wipe; "Start over" wraps cleanly under the caption.
+  - New in prints 400px tall (was 320), rows fill the wrap. `/new` is four equal columns on desktop (print 274px).
+  - `/visit`: wider hours table and contact buttons; "a block off the square" now once on the page; rounder map box.
+  - Proof strip call link reads "Or call (301) 461-3147" to screen readers.
+  - The phone menu has its own "Hold it for me" (the bar is hidden while the menu is open).
+  - The scrollbar gutter takes the backdrop colour while a dialog is open.
+- Kept as the brief asks (explained in the hand-back): demo reserved slots, the default tab, linked Dinner and Holiday panels, five sizes plus Not sure, the dialog wording, the Stiffany auto-reveal, the veil stopping above the watermark, FAQ questions at h3, the footer sign line, review dates as known.
+- After the fixes: home at 375 is 7,454px; demo check 162 of 162. Screenshots in screenshots/phase6, viewed.
+- Review 2 (fresh subagent, same brief plus a fact audit): design 7.5, usability 7.0, creativity 6.5, content 6.0, weighted 7.0. All quotes checked exact. Fixes applied:
+  - Rail captions now say where they lead ("More for a day in town") instead of implying the same outfit.
+  - Dialog step 3: "Pick a day first" sits with the button in the sticky footer, so it is always in view on a phone.
+  - Dinner out and Holiday season panels: the empty right column is now a print-sized type plate ("Stiffany has it on." / "It is all in the gifts.") with the link.
+  - `/visit`: the map box shows a pin and the market name before the map loads; the "Today" tag and bold row go quiet after closing time (BUILD-SPEC 4.11).
+  - Prefilled texts: "the day in town look", "pull a few pieces for an easy weekend"; piece names keep their capitals (Merry & Bright, Muk Luks).
+  - FAQ sizes answer no longer claims "Sizes change with every delivery" (unsourced, mine).
+  - Live guard also refuses a live build without an https `NEXT_PUBLIC_SITE_URL`, so share previews never point at localhost.
+  - Footer year: build year in the HTML, current year in the browser.
+  - Phone first screen: the status line clears the sticky bar (the address moves to md and up there).
+  - Stiffany captions share one centre line. Screenshots hide scrollbars (no gutter strip); the menu's gutter is paper.
+- Kept, with the reason in the hand-back: copy the brief gives word for word (Stiffany line, occasion sub, gifts line, proof strip, "Three steps, one whole look.", door caption, /new h1 and lede), the hold flow and S to XL size chips (brief), the reserved slots (demo only), the sign line "Be your best you!" in the footer (quoted from the sign).
+- Demo check after the fixes: 162 of 162. Screenshots in screenshots/phase6b, viewed.
+- Lighthouse mobile, first run (demo): home Performance 84 (simulated LCP 3.5s against 0.29s observed: 550 KB of below-fold photos started before the first paint and shared the simulated bandwidth), tile buttons failed label-content-name-mismatch, one /meet-dawn caption failed contrast mid-reveal. Fixes: New in and gifts use `content-visibility: auto` with measured placeholder heights (their photos wait until the visitor comes near); tile buttons take their name from their content (alt, caption, "Hold it"); the scroll reveal moves only, it no longer fades.
+- Lighthouse mobile, final:
 
-Agentic Browsing (information only, home mobile, live): 100
+| Mode | Page | Perf | A11y | Best Pr. | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|---|
+| demo | / | 91 | 100 | 100 | 69 | 3.3 s | 0 | 110 ms |
+| demo | /new | 99 | 100 | 100 | 69 | 0.9 s | 0 | 110 ms |
+| demo | /meet-dawn | 100 | 100 | 100 | 69 | 0.9 s | 0 | 80 ms |
+| demo | /visit | 100 | 100 | 100 | 69 | 0.8 s | 0.004 | 60 ms |
+| live | / | 93 | 100 | 100 | 100 | 3.2 s | 0 | 70 ms |
+| live | /new | 99 | 100 | 100 | 100 | 0.9 s | 0 | 140 ms |
+| live | /meet-dawn | 100 | 100 | 100 | 100 | 0.9 s | 0 | 70 ms |
+| live | /visit | 100 | 100 | 100 | 100 | 0.8 s | 0.004 | 70 ms |
 
-Demo mode (SEO 69 expected, only is-crawlable fails):
-
-| Page | Form | Perf | A11y | Best Pr. | SEO | LCP | CLS | TBT | Failing (a11y/BP/SEO) |
-|---|---|---|---|---|---|---|---|---|---|
-| / | mobile | 99 | 100 | 100 | 69 | 0.9 s | 0 | 90 ms | is-crawlable |
-| /new | mobile | 100 | 100 | 100 | 69 | 0.9 s | 0 | 60 ms | is-crawlable |
-| /meet-dawn | mobile | 100 | 100 | 100 | 69 | 0.9 s | 0 | 70 ms | is-crawlable |
-| /visit | mobile | 100 | 100 | 100 | 69 | 0.9 s | 0 | 80 ms | is-crawlable |
-| / | desktop | 100 | 100 | 100 | 69 | 0.3 s | 0 | 0 ms | is-crawlable |
-| /new | desktop | 100 | 100 | 100 | 69 | 0.3 s | 0 | 0 ms | is-crawlable |
-| /meet-dawn | desktop | 100 | 100 | 100 | 69 | 0.6 s | 0 | 0 ms | is-crawlable |
-| /visit | desktop | 100 | 100 | 100 | 69 | 0.6 s | 0 | 0 ms | is-crawlable |
-
-- Phase 9, independent review 2 (fresh subagent, 1440 and 375 screenshots of all four pages plus rendered text): 76/100 (design 31/40, usability 21/30, creativity 16/20, content 8/10). Fact audit: phone, email, address, hours, links, all three reviews and all five Dawn captions verified word for word; no em dashes, hype words, stars or counts. Fixed in one round: /new is a 2-column grid on phones with compact Hold and text-icon actions and a fade on scrollable chip rows; the weekly line no longer repeats in the rack intro; the styler deck is larger on phones; /visit has Get directions and Ask Dawn to hold something at the top; Inside the shop tiles share a 4:5 frame; hold copy now reads as a request, not a policy; the /new intro no longer claims every piece is on the racks; photo 02 caption corrected (the door opens inside the market, not onto Duke Street); pre-written texts fixed ('the The denim table', and caps or bags ask 'Do you still have it?'). Kept as the spec dictates: meta descriptions, the FAQ answers, S/M/L/XL chips (DRAFT), 'Be your best you.', photo 03 in both the styler and the Stiffany band.
-- Keyboard-only pass (scripts/test-keyboard.mjs): every focus stop on all four pages at 1440 and 390 is visible, styled and never under the sticky header or mobile bar; skip link is the first stop (it was not, fixed). 200% zoom pass (scripts/test-zoom.mjs at 720, 640 and 320 CSS px): no horizontal scroll, no clipped text (a 4px overflow on /new at 320 was fixed).
-
-Final Lighthouse 13.6.0, live mode (ALLOW_DRAFT_IN_LIVE=1, local only):
-
-| Page | Form | Perf | A11y | Best Pr. | SEO | LCP | CLS | TBT | Failing (a11y/BP/SEO) |
-|---|---|---|---|---|---|---|---|---|---|
-| / | mobile | 93 | 100 | 100 | 100 | 3.1 s | 0 | 120 ms | none |
-| /new | mobile | 100 | 100 | 100 | 100 | 0.9 s | 0 | 60 ms | none |
-| /meet-dawn | mobile | 100 | 100 | 100 | 100 | 0.9 s | 0 | 50 ms | none |
-| /visit | mobile | 100 | 100 | 100 | 100 | 0.9 s | 0 | 80 ms | none |
-| / | desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 | 0 ms | none |
-| /new | desktop | 100 | 100 | 100 | 100 | 0.3 s | 0 | 0 ms | none |
-| /meet-dawn | desktop | 100 | 100 | 100 | 100 | 0.6 s | 0 | 0 ms | none |
-| /visit | desktop | 100 | 100 | 100 | 100 | 0.7 s | 0 | 0 ms | none |
-
-Home mobile re-runs after the 93 outlier (rail card picked as LCP mid-slide): 99, 98, 99, LCP 0.9 s, observed LCP 173 to 186 ms.
-
-Final demo mode:
-
-| Page | Form | Perf | A11y | Best Pr. | SEO | LCP | CLS | TBT | Failing (a11y/BP/SEO) |
-|---|---|---|---|---|---|---|---|---|---|
-| / | mobile | 99 | 100 | 100 | 69 | 0.9 s | 0 | 140 ms | is-crawlable |
-| /new | mobile | 99 | 100 | 100 | 69 | 0.9 s | 0 | 100 ms | is-crawlable |
-| /meet-dawn | mobile | 99 | 100 | 100 | 69 | 0.9 s | 0 | 120 ms | is-crawlable |
-| /visit | mobile | 100 | 100 | 100 | 69 | 0.9 s | 0 | 80 ms | is-crawlable |
-| / | desktop | 100 | 100 | 100 | 69 | 0.7 s | 0 | 0 ms | is-crawlable |
-| /new | desktop | 100 | 100 | 100 | 69 | 0.2 s | 0 | 0 ms | is-crawlable |
-| /meet-dawn | desktop | 100 | 100 | 100 | 69 | 0.6 s | 0 | 10 ms | is-crawlable |
-| /visit | desktop | 100 | 100 | 100 | 69 | 0.6 s | 0 | 0 ms | is-crawlable |
-
-## Mobile QA pass (after launch on Vercel)
-Scripts: `scripts/mobile-sweep.mjs` (every page on iPhone SE 320, Galaxy S8 360, iPhone 13 390, Pixel 7 412, iPhone 14 Pro Max 430 and Pixel 7 landscape: overflow, console errors, failed requests, broken images, layout shift while scrolling, tap targets, footer vs sticky bar) and `scripts/mobile-interactions.mjs` (real touch input: rail swipe, snap, arrows, rail tap to styler, chip scrolling, deck swipe vs vertical page scroll, Hold Request bottom sheet with scroll lock, inner scroll and backdrop close, FAQ, back to top, menu, #contact jump, inline Hold, map, /new filters and lightbox swipe, pinch zoom allowed). Chromium only; Safari not available in this environment.
-
-Found and fixed:
-- Tapping a rail card landed the styler 160px down (page scroll-padding plus a section scroll-margin), leaving the deck mostly off screen on phones. Phones now land on the occasion chips with the deck in view.
-- First tap on "Hold it for me" took about 0.9 s to a settled sheet: code download, then a ~300 ms Suspense reveal hold, then an effect a paint later. The modal code now downloads in the background once the page is idle (or on press), mounts closed, and opens with a layout effect: 18 ms from tap to open.
-- Keyboard focus could sit under the sticky bar or the back-to-top button (browsers skip scrolling an element that is already on screen). ClientGuards lifts it clear; it ignores controls that are not displayed.
-- Navigating from the mobile menu aborted the page crossfade with an uncaught "Viewport size changed" error (the menu released its scroll lock mid-transition). The menu now closes before navigating, and the one benign browser rejection is kept out of the console.
-- iPhone SE (320): hero buttons now sit side by side so the rail peeks above the fold; the 23px phone link in the Hold Request is now 24px+.
-- `scrollbar-gutter: stable` so desktop pages do not shift sideways when a modal locks scroll.
-- A rail tap during a slow first visit could stop short when a late font swap reflowed the page mid-scroll; the scroll now re-aims once when it ends (scripts/test-slow-font-rail.mjs holds fonts back 2.5 s to prove it).
-After the fixes: all interaction checks pass on all five phones, the sweep finds nothing but the intended 404 status, keyboard and zoom passes are clean, mobile Lighthouse 99 to 100.
+- Headers (curl -sI on the production server): demo sends `X-Robots-Tag: noindex, nofollow` on /, an image, robots.txt, sitemap.xml (404), llms.txt (404) and a 404 page. Live (QA build with `NEXT_PUBLIC_SITE_URL=https://style-by-dawn.vercel.app`) sends no X-Robots-Tag on any of them; sitemap.xml and llms.txt return 200.
+- `npm run check`: demo 162 of 162. `npm run check -- --live`: 165 of 166; the one failure is the live guard refusing the five DRAFT facts, as it should.
+- Before and after, home at 375x667 (phone emulation, same script against the deployed site and this build): scroll length 10,283px to 7,459px; JS at load 183 KB to 176 KB transferred (11 files to 9); requests at load 20 to 24 (the first rail prints and two font files now load up front); after scrolling the whole page 38 requests and 740 KB to 42 requests and 702 KB.
+- Rescore after the review 2 fixes (a third fresh juror, same brief, no fact audit): design 7.0, usability 7.0, creativity 7.5, content 7.5, weighted 7.2. It found a real bug: the rail's "Next look" did nothing at 1024 to 1440 (Chrome returned the unresolved `max()` scroll padding, which parsed as NaN). Fixed (positions now measured from the first print; verified at 1024, 1280, 1440), plus: the Stiffany "Step 2: add the coat" caption spacing, focus moves to the map when it loads, closed day chips are dashed so they read as unavailable, the reserved slots' wordmark no longer clips, the dialog footer hides on the desktop message step (the number is already there), and the phone menu shows the wordmark. Demo check 162 of 162; screenshots in screenshots/phase6b, viewed.
+- Not reaching 8.0: what keeps the jurors near 7 is mostly what the brief fixes on purpose: prints capped at half their file width (the photos are phone shots), two occasion panels that link instead of repeating a photo, the reserved slots for Dawn's photo and Google link, sms links on desktop, the five-chip size list and the auto Stiffany reveal. Those need Dawn's photos and answers, not code.

@@ -1,6 +1,6 @@
-// Live-mode build guard. In live mode the build fails if any DRAFT marker, the review placeholder
-// card, or a "// TODO: swap" remains in the source. Demo builds pass straight through.
-// ALLOW_DRAFT_IN_LIVE=1 skips the guard for a local Lighthouse run only.
+// Live-mode build guard (runs before `next build`). In live mode the build is refused while any DRAFT
+// fact, DRAFT marker, PLACEHOLDER text or reserved slot remains. Demo builds pass straight through.
+// ALLOW_DRAFT_IN_LIVE=1 lets a local QA build through (check and Lighthouse only). Never deploy that build.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -8,26 +8,33 @@ if (process.env.NEXT_PUBLIC_SITE_MODE !== 'live') {
   console.log('guard-live: demo mode, nothing to check.');
   process.exit(0);
 }
-if (process.env.ALLOW_DRAFT_IN_LIVE === '1') {
-  console.warn('guard-live: ALLOW_DRAFT_IN_LIVE=1, DRAFT markers allowed for this local run only. Never deploy this build.');
-  process.exit(0);
-}
-const roots = ['app', 'components', 'lib'];
+// Share previews and canonicals need the real address; without it they would point at localhost.
+const url = process.env.NEXT_PUBLIC_SITE_URL || '';
+const badUrl = !/^https:\/\//.test(url) || /localhost|127\.0\.0\.1/.test(url);
 const hits = [];
 const walk = (dir) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p);
-    else if (/\.(tsx?|css|mdx?)$/.test(e.name)) {
+    else if (/\.(tsx?|css)$/.test(e.name)) {
       fs.readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
-        if (/\bDRAFT\b|data-placeholder|TODO: swap/.test(line)) hits.push(`${p}:${i + 1}: ${line.trim().slice(0, 110)}`);
+        if (/\bDRAFT\b|PLACEHOLDER/.test(line)) hits.push(`${p}:${i + 1}: ${line.trim().slice(0, 120)}`);
       });
     }
   }
 };
-roots.forEach(walk);
-if (hits.length) {
-  console.error(`guard-live: live build refused. ${hits.length} DRAFT, placeholder or TODO: swap marker(s) remain:\n` + hits.join('\n'));
-  process.exit(1);
+['app', 'components', 'content', 'lib'].forEach(walk);
+const facts = fs.readFileSync('content/facts.ts', 'utf8');
+const drafts = [...facts.matchAll(/\{ id: '(\w+)', what: '([^']+)' \}/g)].map((m) => `${m[1]}: ${m[2]}`);
+if (badUrl) hits.push(`NEXT_PUBLIC_SITE_URL must be the site's https address (now: "${url || 'unset'}").`);
+if (!hits.length && !drafts.length) {
+  console.log('guard-live: no DRAFT facts or markers. Live build allowed.');
+  process.exit(0);
 }
-console.log('guard-live: no DRAFT markers. Live build allowed.');
+const report = `${drafts.length} DRAFT fact(s) Dawn still has to confirm:\n  ${drafts.join('\n  ')}\n${hits.length} problem(s) in the code or settings:\n  ${hits.join('\n  ')}`;
+if (process.env.ALLOW_DRAFT_IN_LIVE === '1') {
+  console.warn(`guard-live: ALLOW_DRAFT_IN_LIVE=1, local QA build only. Never deploy this build.\n${report}`);
+  process.exit(0);
+}
+console.error(`guard-live: live build refused.\n${report}`);
+process.exit(1);

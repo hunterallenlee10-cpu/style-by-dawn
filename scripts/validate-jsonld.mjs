@@ -56,6 +56,10 @@ for (const p of pages) {
       });
       if (!items.at(-1)?.item.endsWith(p)) fail('breadcrumb last item is not this page');
       pass(`BreadcrumbList: ${items.map((i) => i.name).join(' > ')}`);
+    } else if (d['@type'] === 'FAQPage') {
+      const qs = d.mainEntity || [];
+      if (p !== '/' || !qs.length || qs.some((q) => q['@type'] !== 'Question' || !q.name || q.acceptedAnswer?.['@type'] !== 'Answer' || !q.acceptedAnswer.text)) fail('FAQPage shape');
+      pass(`FAQPage: ${qs.map((q) => q.name).join(' / ')}`);
     } else fail(`unexpected @type ${d['@type']}`);
   }
 }
