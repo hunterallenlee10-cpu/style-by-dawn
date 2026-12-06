@@ -21,7 +21,7 @@ export function NewIn() {
           const ph = photos[id];
           const w = printWidth(ph, Math.round(H * (ph.width / ph.height)));
           return (
-            <li key={id} style={{ '--w': `${w + MAT}px` } as React.CSSProperties}>
+            <li key={id} className="reveal" style={{ '--w': `${w + MAT}px` } as React.CSSProperties}>
               <HoldButton item={pieceItem(id)} className="tile" label={`Hold it: ${ph.caption}`}>
                 <Print photo={ph} width={w} sizes={`(min-width: 1024px) ${w}px, (min-width: 768px) 30vw, 46vw`} />
                 <span className="caption flex flex-wrap justify-between gap-x-3">

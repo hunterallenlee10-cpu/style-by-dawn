@@ -397,3 +397,8 @@ html:not(.js) .tab-panel + .tab-panel {
 html:not(.js) .js-only {
   display: none;
 }
+
+/* The footer company line keeps its exact markup; only its hit area grows to 44px (inline padding, no layout change) */
+#site-footer a[href^='https://leeenterprisesunlimited.com'] {
+  padding-block: 13px;
+}

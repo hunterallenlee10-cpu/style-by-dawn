@@ -78,7 +78,7 @@ export function OccasionTabs({ tabs, initial, children }: { tabs: Tab[]; initial
 export function TabPanel({ id, children, className = '' }: { id: string; children: React.ReactNode; className?: string }) {
   const active = useContext(Ctx) === id;
   return (
-    <div id={id} role="tabpanel" aria-labelledby={`tab-${id}`} data-active={active || undefined} tabIndex={0} className={`tab-panel ${className}`}>
+    <div id={id} role="tabpanel" aria-labelledby={`tab-${id}`} data-active={active || undefined} className={`tab-panel ${className}`}>
       {children}
     </div>
   );

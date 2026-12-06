@@ -27,7 +27,7 @@ export function ClosingBand() {
             </a>
           </div>
         </div>
-        <div className="lg:col-span-5 lg:col-start-8">
+        <div className="reveal lg:col-span-5 lg:col-start-8">
           <StringLights tone="pine" className="mb-3 w-full max-w-[455px]" />
           <Print photo="01" width={W} light sizes={`(min-width: 768px) ${W}px, calc(100vw - 40px)`} />
         </div>

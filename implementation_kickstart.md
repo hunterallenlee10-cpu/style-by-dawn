@@ -11,11 +11,29 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - [x] Phase 2: Header, home hero and lookbook rail, mobile sticky bar. First viewport at 375x667 and 1440x800.
 - [x] Phase 3: Remaining home sections in page order, the dialog and the hours function.
 - [x] Phase 4: Inner pages: `/new`, `/visit`, `/meet-dawn`, the 404 page.
-- [ ] Phase 5: Polish and QA: reveals, view transitions, the section 6 checklist, `npm run check` in both modes.
+- [x] Phase 5: Polish and QA: reveals, view transitions, the section 6 checklist, `npm run check` in both modes.
 - [ ] Phase 6: Reviews, Lighthouse, header check, final fixes, hand-back.
 
 ## Section 6 checklist
-(ticked in Phase 5)
+- [x] Every image has width and height (check item 4 on every page). CLS: see the Lighthouse table in Phase 6.
+- [x] Nothing invisible at load; without JS every page shows all text, photos, tab panels, FAQ answers (native details) and links (probe: 0 hidden elements on all four pages).
+- [x] No horizontal overflow at 320, 375, 414, 768, 1024, 1440 (check item 8, all pages).
+- [x] Fixed elements are only the skip link (off-screen until focused), the header, the mobile bar, and the open dialog or menu.
+- [x] Header and bar never cover a focused element (tab pass at 375 with smooth scroll off; the bar steps aside near the footer).
+- [x] Focus rings: berry-deep with paper offset on light surfaces, bulb on pine.
+- [x] Every tap target at least 44 by 44 (probe at 375 on all pages: 0 under). The company line keeps its exact markup; its hit area grows by inline padding in CSS only.
+- [x] Keyboard pass: skip link lands on the first rail print; rail links, tabs (arrows, Home, End), tiles, dialog steps, FAQ, map button. Focus returns to the opener when the dialog closes.
+- [x] 200% zoom at 1280 (640 CSS px) and 400% at 320 (320 CSS px): no overflow, nothing clipped.
+- [x] Reduced motion: no tilt, no veil or wipe, scroll-behavior auto, no reveals.
+- [x] Dialog: native showModal (focus trapped, background inert), Escape closes, focus returns, fixed frame, 305px wide at 320 with no inner overflow.
+- [x] Every internal link and anchor resolves (check item 2); tel, sms and mailto from the facts file (item 6).
+- [x] next/image AVIF or WebP with real `sizes`; first two rail prints eager with fetchPriority high; the rest lazy.
+- [x] No photo above its natural width or printMax at 375, 768 and 1440 (check item 5).
+- [x] Two font families through next/font with adjusted fallbacks.
+- [x] JS budget: home first-load about 159 KB gzipped (the 39 KB legacy polyfill is `noModule` and never downloaded by current browsers; the dialog and map chunks load later). No motion library.
+- [ ] Mobile profile: see the Lighthouse table in Phase 6.
+- [x] No console errors or hydration warnings (check, all pages).
+- [x] Home at 375: 7,434px (was about 10,285px).
 
 ## Log
 
@@ -58,3 +76,9 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - BreadcrumbList JSON-LD on all three in live mode.
 - Screenshots viewed (screenshots/phase4). Fixed: the map card left a large empty sage box at 1440 (now address and links beside the 16:10 map box); the Style House line sat alone (now inside the intro prose); the status line showed twice in a row on phones on /visit.
 - Checked: one h1 per page, no console errors (only the expected 404 status on the 404 page), focus returns to the tile after the dialog closes, the bar hides when the footer is in view on short pages.
+
+### Phase 5: polish and QA
+- `scripts/check.mjs` rewritten to BUILD-SPEC 8.1 (277 lines): builds, starts on :3100, crawls the four pages and a 404, checks items 1 to 11 plus no photo twice per page, storefront placement, home length at 375 and console errors. `--live` also runs the live guard and `scripts/validate-jsonld.mjs` (now knows FAQPage).
+- Demo: 162 of 162 checks pass. Live: 165 of 166; the one failure is the live guard, which correctly refuses while five facts are DRAFT (captionBasics, secondShop, logo, dawnPhoto, googleReviews). Those need Dawn; the rest of the live checks run on a QA build made with ALLOW_DRAFT_IN_LIVE=1.
+- Fixed in this phase: footer "Visit" link and the company link were under 44px; the tab panels no longer take focus (they hold buttons); CSS reveals now applied to photos below the first viewport (New in, gifts, closing band, /new after the first row, the /meet-dawn Stiffany print).
+- Screenshots in screenshots/phase5 (all pages at 1440 and 375, the dialog steps, the menu, first-viewport crops), viewed.

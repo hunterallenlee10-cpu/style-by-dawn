@@ -84,7 +84,7 @@ export default function MeetDawnPage() {
               Watch her get dressed on the home page
             </Link>
           </div>
-          <figure className="w-full max-w-[318px] lg:col-span-4 lg:col-start-8">
+          <figure className="reveal w-full max-w-[318px] lg:col-span-4 lg:col-start-8">
             <Print photo="04" width={300} sizes="300px" />
             <figcaption className="caption">Taupe ribbed midi, cream coat</figcaption>
           </figure>

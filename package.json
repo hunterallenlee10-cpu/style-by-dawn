@@ -7,7 +7,7 @@
     "build": "node scripts/guard-live.mjs && next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "node scripts/check.mjs",
+    "check": "node --no-warnings scripts/check.mjs",
     "test:hours": "node --test tests/hours.test.ts",
     "manifest": "node scripts/photo-manifest.mjs",
     "shots": "node scripts/shoot.mjs",

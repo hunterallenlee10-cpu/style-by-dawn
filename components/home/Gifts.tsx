@@ -20,7 +20,7 @@ export function Gifts() {
         </div>
         <ul className="gift-row lg:col-span-7">
           {seasonal.photos.map((id) => (
-            <li key={id}>
+            <li key={id} className="reveal">
               <Print photo={id} width={W} sizes={`(min-width: 1024px) ${W}px, 200px`} />
             </li>
           ))}
