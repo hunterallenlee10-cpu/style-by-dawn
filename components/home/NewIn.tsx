@@ -5,7 +5,7 @@ import { homeNewIn } from '@/content/pieces';
 import { photos } from '@/content/photos';
 import { pieceItem } from '@/lib/hold';
 
-const H = 320; // print height on desktop; widths follow each photo's shape
+const H = 400; // print height on desktop; widths follow each photo's shape
 const MAT = 18;
 
 // BUILD-SPEC 4.6. A contact sheet: two rows of three at true size on desktop, two columns on phones.

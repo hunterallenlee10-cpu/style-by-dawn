@@ -38,6 +38,7 @@ function ItemSummary({ item }: { item: HoldItem }) {
 export default function HoldDialog({ open, item: initial, onClose }: { open: boolean; item: HoldItem | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const firstDay = useRef<HTMLButtonElement>(null);
   const [item, setItem] = useState<HoldItem | null>(initial);
   const [size, setSize] = useState<Size | null>(null);
@@ -67,6 +68,7 @@ export default function HoldDialog({ open, item: initial, onClose }: { open: boo
   // After each step change, put focus on the new step's question
   useLayoutEffect(() => {
     if (!moved.current) return;
+    if (body.current) body.current.scrollTop = 0;
     heading.current?.focus({ preventScroll: true });
   }, [step]);
 
@@ -136,7 +138,7 @@ export default function HoldDialog({ open, item: initial, onClose }: { open: boo
           </div>
           <div className="mt-2 flex min-h-11 items-center justify-between gap-4">
             <p className="caps text-sage-ink" aria-live="polite">
-              Step {counter} of 3
+              {step === 4 ? 'Ready to send' : `Step ${counter} of 3`}
             </p>
             {canGoBack && !sent ? (
               <button type="button" onClick={back} className="tap gap-1.5 font-medium text-ink hover:text-berry">
@@ -151,8 +153,8 @@ export default function HoldDialog({ open, item: initial, onClose }: { open: boo
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
-          <div key={step} className="hold-step">
+        <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-6 sm:px-7">
+          <div key={step} className={step === 3 ? 'hold-step' : 'hold-step pb-6'}>
             {step === 1 && (
               <fieldset>
                 <legend className="contents">
@@ -254,9 +256,11 @@ export default function HoldDialog({ open, item: initial, onClose }: { open: boo
                     className="mt-2 block min-h-12 w-full rounded-card border border-line-strong bg-paper px-4 text-ink"
                   />
                 </label>
-                <button type="button" data-next onClick={proceedFromDay} className="btn btn-primary mt-6 w-full">
-                  See my message
-                </button>
+                <div className="sticky bottom-0 mt-4 bg-paper pt-3 pb-6">
+                  <button type="button" data-next onClick={proceedFromDay} className="btn btn-primary w-full">
+                    See my message
+                  </button>
+                </div>
               </div>
             )}
 

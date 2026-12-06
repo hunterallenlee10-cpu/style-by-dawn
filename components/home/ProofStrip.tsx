@@ -21,7 +21,7 @@ export function ProofStrip() {
           <a href={business.smsHref} className="flex min-h-11 items-center gap-2 font-semibold text-berry hover:text-berry-deep">
             <MessageCircle aria-hidden="true" className="size-5" strokeWidth={1.5} /> Text Dawn: {business.phoneDisplay}
           </a>
-          <a href={business.phoneHref} className="flex min-h-11 items-center gap-2 font-medium text-ink hover:text-berry">
+          <a href={business.phoneHref} aria-label={`Or call ${business.phoneDisplay}`} className="flex min-h-11 items-center gap-2 font-medium text-ink hover:text-berry">
             <Phone aria-hidden="true" className="size-5 text-sage-ink" strokeWidth={1.5} />
             <span className="max-lg:hidden">Or call</span>
             <span className="lg:hidden">Call</span>

@@ -55,7 +55,7 @@ export const occasions: Occasion[] = [
     id: 'fun',
     label: 'Something fun',
     title: 'A little playful',
-    look: { photo: '09', pieces: ['Green button cardigan', 'Purple velvet witch hat'] },
+    look: { photo: '18', pieces: ['Pink zebra print tote', 'Black zebra print tote', 'Very wide-leg faded jeans'] },
   },
 ];
 
@@ -68,7 +68,7 @@ export const rail: { photo: PhotoId; name: string; occasion: OccasionId; tilt: n
   { photo: '05', name: 'Fall at the door', occasion: 'weekend', tilt: -0.5 },
   { photo: '08', name: 'Easy taupe', occasion: 'town', tilt: 1.2 },
   { photo: '11', name: 'Aztec maxi, denim jacket', occasion: 'weekend', tilt: -0.8 },
-  { photo: '18', name: 'Zebra totes, wide legs', occasion: 'fun', tilt: 0.6 },
+  { photo: '09', name: 'Green button cardigan', occasion: 'weekend', tilt: 0.6 },
 ];
 
 // Dawn's caption that goes with a rail look, if she wrote one

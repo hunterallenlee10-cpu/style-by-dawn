@@ -14,7 +14,7 @@ export function MapCard() {
     <section aria-labelledby="map-title" className="grid-12 gap-y-6 rounded-card bg-sage-tint p-5 sm:p-8 lg:p-10">
       <div className="lg:col-span-5 lg:self-center">
         <h2 id="map-title" className="type-h3">{business.addressLine}</h2>
-        <p className="mt-2">Inside {business.market}, {business.nearby}.</p>
+        <p className="mt-2">Inside {business.market}.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href={mapsPlaceUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
             <ExternalLink {...icon} /> Open in Google Maps
@@ -25,7 +25,7 @@ export function MapCard() {
         </div>
       </div>
       <div className="lg:col-span-7">
-        <div className="aspect-[16/10] w-full overflow-hidden rounded-print border border-line-strong bg-paper">
+        <div className="aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-line-strong bg-paper">
           {show ? (
             <iframe
               title={`Map of ${business.name} at ${business.addressLine}`}

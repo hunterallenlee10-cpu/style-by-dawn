@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react';
 import { business, mapsDirectionsUrl } from '@/content/facts';
+import { useHold } from './hold/HoldProvider';
 import { navLinks } from './nav';
 import { StatusText } from './ShopStatus';
 
@@ -14,6 +15,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const hold = useHold();
 
   useEffect(() => {
     const d = ref.current;
@@ -34,6 +36,15 @@ export function MobileMenu({ pathname }: { pathname: string }) {
   const close = () => {
     setOpen(false);
     requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
+  };
+
+  // The mobile bar is hidden while the menu is open, so the menu carries its own hold button
+  const holdFromMenu = () => {
+    setOpen(false);
+    requestAnimationFrame(() => {
+      button.current?.focus({ preventScroll: true });
+      hold.open(null);
+    });
   };
 
   return (
@@ -85,6 +96,9 @@ export function MobileMenu({ pathname }: { pathname: string }) {
             <p className="mb-3 font-semibold">
               <StatusText />
             </p>
+            <button type="button" onClick={holdFromMenu} onPointerEnter={hold.preload} className="btn btn-primary mb-3 w-full">
+              Hold it for me
+            </button>
             <a href={business.phoneHref} className="flex min-h-12 items-center gap-3 font-medium">
               <Phone {...icon} /> Call {business.phoneDisplay}
             </a>

@@ -11,7 +11,7 @@ export function HoursTable() {
   return (
     <div>
       <h2 className="type-h2">Hours</h2>
-      <table className="mt-5 w-full max-w-md border-t border-line tabular-nums">
+      <table className="mt-5 w-full max-w-lg border-t border-line tabular-nums">
         <caption className="sr-only">Opening hours, Eastern time</caption>
         <tbody>
           {ORDER.map((i) => {

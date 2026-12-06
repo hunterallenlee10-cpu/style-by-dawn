@@ -82,3 +82,16 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - Demo: 162 of 162 checks pass. Live: 165 of 166; the one failure is the live guard, which correctly refuses while five facts are DRAFT (captionBasics, secondShop, logo, dawnPhoto, googleReviews). Those need Dawn; the rest of the live checks run on a QA build made with ALLOW_DRAFT_IN_LIVE=1.
 - Fixed in this phase: footer "Visit" link and the company link were under 44px; the tab panels no longer take focus (they hold buttons); CSS reveals now applied to photos below the first viewport (New in, gifts, closing band, /new after the first row, the /meet-dawn Stiffany print).
 - Screenshots in screenshots/phase5 (all pages at 1440 and 375, the dialog steps, the menu, first-viewport crops), viewed.
+
+### Phase 6: reviews, Lighthouse, header check
+- Review 1 (fresh subagent, award-juror brief): design 6.5, usability 7.0, creativity 7.5, content 6.0, weighted 6.8. Fixes applied:
+  - "Something fun" now shows the zebra totes (18); the rail's sixth print is the green cardigan (09). Each rail caption names the tab it opens, with a down arrow.
+  - Dialog: "See my message" stays in view at the bottom of step 3; the counter reads "Ready to send" on the message; each step starts scrolled to the top.
+  - Stiffany: the veil text fades before the wipe; "Start over" wraps cleanly under the caption.
+  - New in prints 400px tall (was 320), rows fill the wrap. `/new` is four equal columns on desktop (print 274px).
+  - `/visit`: wider hours table and contact buttons; "a block off the square" now once on the page; rounder map box.
+  - Proof strip call link reads "Or call (301) 461-3147" to screen readers.
+  - The phone menu has its own "Hold it for me" (the bar is hidden while the menu is open).
+  - The scrollbar gutter takes the backdrop colour while a dialog is open.
+- Kept as the brief asks (explained in the hand-back): demo reserved slots, the default tab, linked Dinner and Holiday panels, five sizes plus Not sure, the dialog wording, the Stiffany auto-reveal, the veil stopping above the watermark, FAQ questions at h3, the footer sign line, review dates as known.
+- After the fixes: home at 375 is 7,454px; demo check 162 of 162. Screenshots in screenshots/phase6, viewed.

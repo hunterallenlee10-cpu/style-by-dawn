@@ -39,7 +39,7 @@ export default function VisitPage() {
         {/* Hours first in the source, so phones read status, hours, then the storefront */}
         <div className="lg:col-span-6 lg:col-start-7 lg:row-start-1">
           <HoursTable />
-          <div className="mt-8 grid max-w-md grid-cols-3 gap-3">
+          <div className="mt-8 grid max-w-lg grid-cols-3 gap-3">
             <a href={business.phoneHref} className="btn btn-outline btn-sm px-2">
               <Phone {...icon} /> Call
             </a>

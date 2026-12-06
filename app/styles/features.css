@@ -156,6 +156,10 @@
 html[data-overlay] .mobile-bar {
   transform: translateY(110%);
 }
+/* The scrollbar gutter under an open dialog or menu takes the dimmed backdrop colour (paper under 45% ink) */
+html[data-overlay] {
+  background-color: #9c9691;
+}
 
 /* Lookbook rail (BUILD-SPEC 5.2) */
 .rail {
@@ -264,6 +268,12 @@ html[data-overlay] .mobile-bar {
 .stiffany-veil[data-revealed] {
   clip-path: inset(0 0 0 100%);
 }
+.stiffany-veil > * {
+  transition: opacity 150ms linear;
+}
+.stiffany-veil[data-revealed] > * {
+  opacity: 0;
+}
 
 .stiffany-grid {
   display: grid;
@@ -342,7 +352,6 @@ html:not(.js) .tab-panel + .tab-panel {
   .contact-sheet {
     display: flex;
     flex-wrap: wrap;
-    max-width: 1040px; /* two rows of three at these widths */
     gap: 32px 16px;
   }
   .contact-sheet > li {
@@ -390,6 +399,11 @@ html:not(.js) .tab-panel + .tab-panel {
   .piece-sheet {
     grid-template-columns: repeat(auto-fill, 264px);
     gap: 40px 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .piece-sheet {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

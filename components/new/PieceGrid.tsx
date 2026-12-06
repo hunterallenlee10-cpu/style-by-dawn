@@ -6,9 +6,9 @@ import { photos } from '@/content/photos';
 import { pieceItem } from '@/lib/hold';
 import { Filters } from './Filters';
 
-const W = 246; // print width inside a 264px column (mat included), far under every printMax
+const W = 274; // largest print width: a quarter of the 1240px wrap at lg (mat included), far under every printMax
 
-// BUILD-SPEC 4.13: a contact sheet, four columns of about 264px on desktop, two on phones
+// BUILD-SPEC 4.13: a contact sheet, four columns on desktop, two on phones
 export function PieceGrid({ active }: { active: Category | 'all' }) {
   const list = piecesIn(active);
   return (
@@ -21,7 +21,7 @@ export function PieceGrid({ active }: { active: Category | 'all' }) {
           return (
             <li key={p.photo} className={i >= 4 ? 'reveal' : undefined}>
               <HoldButton item={pieceItem(p.photo)} className="tile" label={`Hold it: ${ph.caption}`}>
-                <Print photo={ph} width={W} priority={i < 2} sizes={`(min-width: 768px) ${W}px, 46vw`} />
+                <Print photo={ph} width={W} priority={i < 2} sizes={`(min-width: 1024px) ${W}px, (min-width: 768px) 246px, 46vw`} />
                 <span className="caption flex flex-wrap justify-between gap-x-3">
                   <span>
                     {ph.caption}

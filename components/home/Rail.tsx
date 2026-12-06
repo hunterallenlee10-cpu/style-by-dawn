@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Print } from '@/components/Print';
-import { rail } from '@/content/looks';
+import { occasionById, rail } from '@/content/looks';
 import { photos } from '@/content/photos';
 
 // Print heights in CSS px. Widths follow each photo's own shape, always far under its printMax.
@@ -114,6 +114,10 @@ export function Rail() {
                   />
                   <span className="caption block">
                     <b>No. {String(i + 1).padStart(2, '0')}</b> {r.name}
+                    <span className="flex items-center gap-1 font-normal">
+                      {occasionById(r.occasion).label}
+                      <ArrowDown aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+                    </span>
                   </span>
                 </a>
               </li>
