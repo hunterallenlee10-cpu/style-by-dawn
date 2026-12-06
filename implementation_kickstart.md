@@ -15,7 +15,7 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - [ ] Phase 6: Reviews, Lighthouse, header check, final fixes, hand-back.
 
 ## Section 6 checklist
-- [x] Every image has width and height (check item 4 on every page). CLS: see the Lighthouse table in Phase 6.
+- [x] Every image has width and height (check item 4 on every page). CLS 0 to 0.004 on all four pages (Lighthouse mobile, both modes).
 - [x] Nothing invisible at load; without JS every page shows all text, photos, tab panels, FAQ answers (native details) and links (probe: 0 hidden elements on all four pages).
 - [x] No horizontal overflow at 320, 375, 414, 768, 1024, 1440 (check item 8, all pages).
 - [x] Fixed elements are only the skip link (off-screen until focused), the header, the mobile bar, and the open dialog or menu.
@@ -31,7 +31,7 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - [x] No photo above its natural width or printMax at 375, 768 and 1440 (check item 5).
 - [x] Two font families through next/font with adjusted fallbacks.
 - [x] JS budget: home first-load about 159 KB gzipped (the 39 KB legacy polyfill is `noModule` and never downloaded by current browsers; the dialog and map chunks load later). No motion library.
-- [ ] Mobile profile: see the Lighthouse table in Phase 6.
+- [x] Mobile profile (Lighthouse 13.6 mobile): Performance 91 to 100, Accessibility 100, Best Practices 100 in both modes; SEO 100 in live (69 in demo is the intended noindex).
 - [x] No console errors or hydration warnings (check, all pages).
 - [x] Home at 375: 7,434px (was about 10,285px).
 
@@ -108,3 +108,20 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
   - Stiffany captions share one centre line. Screenshots hide scrollbars (no gutter strip); the menu's gutter is paper.
 - Kept, with the reason in the hand-back: copy the brief gives word for word (Stiffany line, occasion sub, gifts line, proof strip, "Three steps, one whole look.", door caption, /new h1 and lede), the hold flow and S to XL size chips (brief), the reserved slots (demo only), the sign line "Be your best you!" in the footer (quoted from the sign).
 - Demo check after the fixes: 162 of 162. Screenshots in screenshots/phase6b, viewed.
+- Lighthouse mobile, first run (demo): home Performance 84 (simulated LCP 3.5s against 0.29s observed: 550 KB of below-fold photos started before the first paint and shared the simulated bandwidth), tile buttons failed label-content-name-mismatch, one /meet-dawn caption failed contrast mid-reveal. Fixes: New in and gifts use `content-visibility: auto` with measured placeholder heights (their photos wait until the visitor comes near); tile buttons take their name from their content (alt, caption, "Hold it"); the scroll reveal moves only, it no longer fades.
+- Lighthouse mobile, final:
+
+| Mode | Page | Perf | A11y | Best Pr. | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|---|
+| demo | / | 91 | 100 | 100 | 69 | 3.3 s | 0 | 110 ms |
+| demo | /new | 99 | 100 | 100 | 69 | 0.9 s | 0 | 110 ms |
+| demo | /meet-dawn | 100 | 100 | 100 | 69 | 0.9 s | 0 | 80 ms |
+| demo | /visit | 100 | 100 | 100 | 69 | 0.8 s | 0.004 | 60 ms |
+| live | / | 93 | 100 | 100 | 100 | 3.2 s | 0 | 70 ms |
+| live | /new | 99 | 100 | 100 | 100 | 0.9 s | 0 | 140 ms |
+| live | /meet-dawn | 100 | 100 | 100 | 100 | 0.9 s | 0 | 70 ms |
+| live | /visit | 100 | 100 | 100 | 100 | 0.8 s | 0.004 | 70 ms |
+
+- Headers (curl -sI on the production server): demo sends `X-Robots-Tag: noindex, nofollow` on /, an image, robots.txt, sitemap.xml (404), llms.txt (404) and a 404 page. Live (QA build with `NEXT_PUBLIC_SITE_URL=https://style-by-dawn.vercel.app`) sends no X-Robots-Tag on any of them; sitemap.xml and llms.txt return 200.
+- `npm run check`: demo 162 of 162. `npm run check -- --live`: 165 of 166; the one failure is the live guard refusing the five DRAFT facts, as it should.
+- Before and after, home at 375x667 (phone emulation, same script against the deployed site and this build): scroll length 10,283px to 7,459px; JS at load 183 KB to 176 KB transferred (11 files to 9); requests at load 20 to 24 (the first rail prints and two font files now load up front); after scrolling the whole page 38 requests and 740 KB to 42 requests and 702 KB.
