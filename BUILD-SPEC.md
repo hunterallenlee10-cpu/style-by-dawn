@@ -77,6 +77,7 @@ Contrast for every pair in use (target 4.5:1 for body text, 3:1 for large text a
 - berry-deep on berry-tint 8.0 (selected chip)
 - paper on pine 12.4, on pine-raised 9.9; on-dark-soft on pine 8.9, on pine-raised 7.1; bulb on pine 7.4
 - line-strong on paper 3.8, on paper-deep 3.4 (UI borders)
+- Added during the build (computed with `lib/contrast.ts`): berry-deep on paper 9.2, on paper-deep 8.3, on sage-tint 7.7, on blush 7.9 (hover text and the focus ring on light surfaces); line-strong on sage-tint 3.2 (outline buttons on the map card); bulb on pine-raised 5.9 (focus ring on cards on pine)
 - line on paper 1.3 and bulb on paper 1.7 are decorative only. Never use them for text or for a border that carries meaning.
 
 Disabled controls: never white on pale berry (the current "Pick a day to continue" button fails contrast). Use ink-soft text on paper-deep with a line-strong border.

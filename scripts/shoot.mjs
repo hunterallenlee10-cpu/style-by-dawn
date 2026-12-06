@@ -1,55 +1,73 @@
-// Screenshots at 1440 and 375. Usage: node scripts/shoot.mjs [--base URL] [--full] [--out dir] [--scale N] /path:name ...
+// Screenshots: node scripts/shoot.mjs <folder> [paths...]   (BASE env, default http://localhost:3000)
+// Full page at 1440 and 375, first viewport crops of home at 1440x800 and 375x667.
+// Extras with SHOTS=all: the dialog on every step and the open mobile menu.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const args = process.argv.slice(2);
-let base = 'http://localhost:3000', full = false, out = 'screenshots/tmp', scale = 1, widths = [1440, 375], wait = 1400, height = null;
-const targets = [];
-for (let i = 0; i < args.length; i++) {
-  const a = args[i];
-  if (a === '--base') base = args[++i];
-  else if (a === '--full') full = true;
-  else if (a === '--out') out = args[++i];
-  else if (a === '--scale') scale = Number(args[++i]);
-  else if (a === '--widths') widths = args[++i].split(',').map(Number);
-  else if (a === '--wait') wait = Number(args[++i]);
-  else if (a === '--height') height = Number(args[++i]);
-  else targets.push(a);
-}
+const BASE = (process.env.BASE || 'http://localhost:3000').replace(/\/$/, '');
+const out = `screenshots/${process.argv[2] || 'latest'}`;
+const paths = process.argv.slice(3).length ? process.argv.slice(3) : ['/', '/new', '/meet-dawn', '/visit', '/does-not-exist'];
 fs.mkdirSync(out, { recursive: true });
+const name = (p) => (p === '/' ? 'home' : p.slice(1).replace(/\W+/g, '-'));
 const browser = await chromium.launch();
-for (const w of widths) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: height ?? (w < 500 ? 812 : 900) }, deviceScaleFactor: scale, isMobile: w < 500, hasTouch: w < 500, reducedMotion: full ? 'reduce' : 'no-preference' });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  page.on('pageerror', (e) => errors.push(String(e)));
-  for (const t of targets) {
-    const [path, name = path.replace(/\W+/g, '-') || 'home'] = t.split(':');
-    await page.goto(base + path, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(wait);
-    if (full) {
-      // walk down the page so scroll-driven reveals and lazy images settle
-      const h = await page.evaluate(() => document.documentElement.scrollHeight);
-      for (let y = 0; y < h; y += 500) { await page.evaluate((yy) => window.scrollTo(0, yy), y); await page.waitForTimeout(60); }
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(500);
+
+async function settle(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // walk the page so lazy images load, then return to the top
+    for (let y = 0; y < document.body.scrollHeight; y += 500) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
     }
-    const file = `${out}/${name}-${w}.png`;
-    if (full) {
-      // Chromium's fullPage capture drops tiles on long pages; grow the viewport instead
-      const h = await page.evaluate(() => document.documentElement.scrollHeight);
-      await page.setViewportSize({ width: w, height: h });
-      await page.waitForTimeout(700);
-      await page.screenshot({ path: file });
-      await page.setViewportSize({ width: w, height: height ?? (w < 500 ? 812 : 900) });
-    } else await page.screenshot({ path: file });
-    const overflow = await page.evaluate((vw) => Math.max(document.documentElement.scrollWidth, window.innerWidth) - vw, w);
-    console.log(file, overflow > 0 ? `HORIZONTAL OVERFLOW ${overflow}px` : 'no overflow');
+    window.scrollTo(0, 0);
+  });
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(400);
+}
+
+for (const [w, h] of [[1440, 800], [375, 667]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  for (const p of paths) {
+    await page.goto(BASE + p, { waitUntil: 'networkidle' });
+    await settle(page);
+    if (p === '/') await page.screenshot({ path: `${out}/home-first-${w}x${h}.png` });
+    await page.screenshot({ path: `${out}/${name(p)}-${w}.png`, fullPage: true });
+    const len = await page.evaluate(() => document.documentElement.scrollHeight);
+    console.log(`${p} @${w}: ${len}px tall`);
   }
-  if (errors.length) console.log(`console errors at ${w}:`, [...new Set(errors)].slice(0, 8));
+  if (process.env.SHOTS === 'all') {
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await settle(page);
+    if (w < 768) {
+      await page.getByRole('button', { name: 'Menu' }).click();
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${out}/menu-${w}.png` });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+    }
+    // dialog, every step, opened from the generic button
+    await page.locator('[data-hold-open]').first().click();
+    await page.waitForSelector('dialog[open]');
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${out}/dialog-1-${w}.png` });
+    await page.locator('dialog[open] .chip').nth(1).click();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${out}/dialog-2-${w}.png` });
+    await page.locator('dialog[open] .chip', { hasText: 'M' }).first().click();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${out}/dialog-3-${w}.png` });
+    await page.locator('dialog[open] [data-next]').click();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${out}/dialog-3-error-${w}.png` });
+    await page.locator('dialog[open] .chip:not([disabled])', { hasText: /day/ }).first().click();
+    await page.locator('dialog[open] [data-next]').click();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${out}/dialog-4-message-${w}.png` });
+  }
   await ctx.close();
 }
 await browser.close();
+console.log(`Saved to ${out}/`);

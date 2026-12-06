@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "check": "node scripts/check.mjs",
+    "test:hours": "node --test tests/hours.test.ts",
+    "manifest": "node scripts/photo-manifest.mjs",
     "shots": "node scripts/shoot.mjs",
-    "images": "node scripts/prepare-images.mjs",
     "wordmark": "node scripts/make-wordmark.mjs"
   },
   "dependencies": {

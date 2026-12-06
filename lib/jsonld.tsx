@@ -1,4 +1,4 @@
-import { business, hours, mapsPlaceUrl } from './business';
+import { business, hours, mapsPlaceUrl } from '@/content/facts';
 import { absUrl } from './site';
 
 // Server-rendered JSON-LD. Never aggregateRating or review markup about the business.
@@ -26,7 +26,7 @@ export function clothingStore() {
     '@type': 'ClothingStore',
     '@id': absUrl('/#store'),
     name: business.name,
-    description: business.fbBio,
+    description: business.aim,
     url: absUrl('/'),
     telephone: business.phoneE164,
     email: business.email,
@@ -40,7 +40,7 @@ export function clothingStore() {
       postalCode: business.address.postalCode,
       addressCountry: business.address.country,
     },
-    // DRAFT: copy geo coordinates from her Google profile, omitted until known
+    // No geo: coordinates are not in the facts file
     openingHoursSpecification: [...groups.entries()].map(([k, days]) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: days.map((d) => `https://schema.org/${d}`),
@@ -62,5 +62,14 @@ export function breadcrumb(path: string, name: string) {
       { '@type': 'ListItem', position: 1, name: 'Home', item: absUrl('/') },
       { '@type': 'ListItem', position: 2, name, item: absUrl(path) },
     ],
+  };
+}
+
+// Only for questions whose answers are fully factual (BUILD-SPEC 4.9)
+export function faqPage(items: { q: string; a: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   };
 }

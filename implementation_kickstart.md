@@ -7,7 +7,7 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - Already on Next 16, React 19 and Tailwind 4, so no upgrade (BUILD-SPEC 2.5).
 
 ## Phases (BUILD-SPEC section 10)
-- [ ] Phase 1: Foundations. Facts and content files, photo manifest, `@theme` tokens, type scale, `Print` and `ReservedSlot`, the mode switch, the private `/palette` route.
+- [x] Phase 1: Foundations. Facts and content files, photo manifest, `@theme` tokens, type scale, `Print` and `ReservedSlot`, the mode switch, the private `/palette` route.
 - [ ] Phase 2: Header, home hero and lookbook rail, mobile sticky bar. First viewport at 375x667 and 1440x800.
 - [ ] Phase 3: Remaining home sections in page order, the dialog and the hours function.
 - [ ] Phase 4: Inner pages: `/new`, `/visit`, `/meet-dawn`, the 404 page.
@@ -18,3 +18,12 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 (ticked in Phase 5)
 
 ## Log
+
+### Phase 1: foundations
+- Branch merged with `main` first so the baseline matches the deployed site (main had the footer credit line "Built and operated by Lee Enterprises Unlimited." with its link; it is kept word for word).
+- Photo manifest (`content/photo-manifest.json`): the 21 photos are 853 to 1268px wide, not the 264 to 448px the brief assumed. A detail test (downscale, upscale, compare) shows almost no detail above about 0.6 of their width, so they behave like phone shots resized up. Rule used: CSS width never above the natural width (spec) and, stricter, never above `printMax` = half the natural width, so a 2x screen draws one file pixel per device pixel. Every photo goes through `components/Print.tsx`.
+- Facts moved to `content/facts.ts` (source beside each). Sources checked for the items the brief questioned: "grew up in St. Mary's County" (BayNet), Instagram (IG bio), "a block off the square" (FB posts), piece names (Hunter's photo map, kept in `docs/previous-build-spec.md`). Five DRAFT facts in a `drafts` list: captionBasics, secondShop, logo, dawnPhoto, googleReviews.
+- Collections: `content/photos.ts`, `content/looks.ts`, `content/pieces.ts`, `content/seasonal.ts`. Hold logic in `lib/hold.ts`. Shared hours function `lib/hours.ts`, 7 unit tests pass (`npm run test:hours`).
+- Tokens, type scale, radius, shadow and easing in `app/globals.css` `@theme`. All 28 spec contrast pairs verified with `lib/contrast.ts`; six extra pairs (hover text, focus rings, outline buttons on sage-tint) computed and added to BUILD-SPEC 3.1 first.
+- `/palette` built and viewed (screenshots/phase1/palette-1440.png): swatches, every pair with its ratio, the seven type steps, buttons and chips on paper and pine, a print, the reserved slot, both string-light tones. Matches section 3.
+- Demo mode: robots.txt disallows everything; sitemap.xml and llms.txt return 404; X-Robots-Tag on every path. Live build guard reads the `drafts` list.

@@ -26,32 +26,32 @@ export const pages = {
     path: '/',
     title: "Women's Boutique in Leonardtown, MD | Style by Dawn",
     description:
-      "Style by Dawn is a women's boutique inside Shepherd's Old Field Market in Leonardtown, MD. New looks every week, styled by Dawn. Text to hold a piece.",
+      "Style by Dawn is a women's boutique inside Shepherd's Old Field Market on Duke Street in Leonardtown, MD. Affordable fashion, styled by Dawn.",
   },
   new: {
     path: '/new',
-    title: 'New Arrivals at Style by Dawn | Leonardtown Boutique',
+    title: 'New Arrivals | Style by Dawn, Leonardtown Boutique',
     description:
-      'See what is new this week at Style by Dawn in Leonardtown, MD: sweaters, shackets, denim, bags and holiday gifts. Text Dawn to hold your size.',
+      'See the latest pieces Dawn has posted from her Leonardtown boutique: sweaters, jackets, dresses, denim, bags and gifts. Ask her to hold one.',
   },
   meet: {
     path: '/meet-dawn',
-    title: "Meet Dawn | Style by Dawn, Women's Boutique in Leonardtown",
+    title: 'Meet Dawn | Style by Dawn, Leonardtown, MD',
     description:
-      "Meet Dawn, who has run boutiques at Shepherd's Old Field Market since 2016 and will help you put the whole outfit together. Visit her in Leonardtown, MD.",
+      "Dawn has run boutiques at Shepherd's Old Field Market in Leonardtown since it opened in 2016. Meet the owner of Style by Dawn and Stiffany.",
   },
   visit: {
     path: '/visit',
     title: 'Visit Style by Dawn | SOF Market, Duke St, Leonardtown',
     description:
-      "Visit Style by Dawn inside Shepherd's Old Field Market, 22725 Duke Street, Leonardtown, MD. Open Tuesday to Sunday. Get directions, call or text Dawn.",
+      'Find Style by Dawn at 22725 Duke Street, Leonardtown, MD 20650, inside SOF Market. Open Tue to Sat 10 AM to 7 PM, Sun 11 AM to 5 PM.',
   },
 } as const;
 
 // Real last-modified dates for the sitemap. Update when a page's content changes.
 export const lastModified = {
-  '/': '2026-11-15',
-  '/new': '2026-11-15',
-  '/meet-dawn': '2026-11-15',
-  '/visit': '2026-11-15',
+  '/': '2026-12-06',
+  '/new': '2026-12-06',
+  '/meet-dawn': '2026-12-06',
+  '/visit': '2026-12-06',
 } as const;
