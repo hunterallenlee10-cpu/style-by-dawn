@@ -15,6 +15,8 @@ const name = (p) => (p === '/' ? 'home' : p.slice(1).replace(/\W+/g, '-'));
 const browser = await chromium.launch({ args: ['--hide-scrollbars'] });
 
 async function settle(page) {
+  // A full-page capture does not scroll, so sections deferred with content-visibility would stay blank
+  await page.addStyleTag({ content: '.defer-render { content-visibility: visible !important; }' });
   await page.evaluate(async () => {
     await document.fonts.ready;
     // walk the page so lazy images load, then return to the top
