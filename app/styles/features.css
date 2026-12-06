@@ -378,3 +378,22 @@ html:not(.js) .tab-panel + .tab-panel {
     width: 338px;
   }
 }
+
+/* /new: contact sheet, columns about 264px, rows aligned by the top edge */
+.piece-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 16px;
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .piece-sheet {
+    grid-template-columns: repeat(auto-fill, 264px);
+    gap: 40px 24px;
+  }
+}
+
+/* Controls that need JS are absent without it */
+html:not(.js) .js-only {
+  display: none;
+}

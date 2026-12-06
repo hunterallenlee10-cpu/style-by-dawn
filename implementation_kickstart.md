@@ -10,7 +10,7 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - [x] Phase 1: Foundations. Facts and content files, photo manifest, `@theme` tokens, type scale, `Print` and `ReservedSlot`, the mode switch, the private `/palette` route.
 - [x] Phase 2: Header, home hero and lookbook rail, mobile sticky bar. First viewport at 375x667 and 1440x800.
 - [x] Phase 3: Remaining home sections in page order, the dialog and the hours function.
-- [ ] Phase 4: Inner pages: `/new`, `/visit`, `/meet-dawn`, the 404 page.
+- [x] Phase 4: Inner pages: `/new`, `/visit`, `/meet-dawn`, the 404 page.
 - [ ] Phase 5: Polish and QA: reveals, view transitions, the section 6 checklist, `npm run check` in both modes.
 - [ ] Phase 6: Reviews, Lighthouse, header check, final fixes, hand-back.
 
@@ -49,3 +49,12 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - Screenshots viewed (screenshots/phase3, every dialog step and the menu). Fixed: Stiffany text now top-aligned with the photo; the New in sheet wrapped unevenly (now flex rows of three); a blank paper strip under the footer on phones (the strip the hidden bar leaves is now pine); home at 375 was 8,081px, now 7,434px (section padding 48px on phones, footer columns two-up, smaller phone prints in gifts and tabs, the call link shortened to "Call" on phones); rail clicks used to land with the heading hidden.
 - Checked: no console errors, no horizontal overflow at 320 to 1440, no-JS shows all panels and both Stiffany photos.
 - `app/globals.css` passed 500 lines; feature blocks moved to `app/styles/features.css` (screenshot identical).
+
+### Phase 4: inner pages
+- Shared `components/PineStrip.tsx` ("Come say hello.", status, address, Hold it for me, Get directions) ends `/new` and `/meet-dawn` and flows into the footer.
+- `/new`: exact h1 and lede; filter chips are `?c=` links (work without JS) with `aria-pressed`; with JS they swap in place (chips moved 0px in the test); polite "Showing N pieces". Contact sheet of 264px columns (four at 1440, two at 375). Each tile is one button; the dialog opens on the size step with the piece and its "Text Dawn about this" link. No dates shown (no `postedOn` is known). The static shell renders all 19; a filtered URL streams its list into the same place.
+- `/visit`: exact h1 and lede, status, Get directions and Ask Dawn to hold something. Storefront photo 02 (01 stays on home) with "Come on in, the door is open."; "Getting here" uses only the sourced "a block off the square". Hours table Tuesday first, tabular numbers, a client-only Today marker. Call, Text, Email as three equal buttons. Map card on sage-tint: address, Open in Google Maps, Open in Apple Maps, and a fixed 16:10 box whose "Show the map here" loads the Google iframe in place (0 Google requests before the click, 0px height change after). Phone order: status and buttons, hours, storefront, map.
+- `/meet-dawn`: exact h1 and lede; prose from sourced facts only (St. Mary's County, a block off the square); the aim as a Caslon pull quote; the three steps (Caslon numerals, sans text, each backed by her caption or Jessica's review; the DRAFT basics caption is not used); a Stiffany paragraph with photo 04 (home uses 03) and a link to the home section; demo reserved slot 320 by 400 for Dawn's photo; Style House sentence marked DRAFT and absent in live mode.
+- BreadcrumbList JSON-LD on all three in live mode.
+- Screenshots viewed (screenshots/phase4). Fixed: the map card left a large empty sage box at 1440 (now address and links beside the 16:10 map box); the Style House line sat alone (now inside the intro prose); the status line showed twice in a row on phones on /visit.
+- Checked: one h1 per page, no console errors (only the expected 404 status on the 404 page), focus returns to the tile after the dialog closes, the bar hides when the footer is in view on short pages.
