@@ -20,14 +20,14 @@ export function PieceGrid({ active }: { active: Category | 'all' }) {
           const date = monthYear(p.postedOn);
           return (
             <li key={p.photo} className={i >= 4 ? 'reveal' : undefined}>
-              <HoldButton item={pieceItem(p.photo)} className="tile" label={`Hold it: ${ph.caption}`}>
+              <HoldButton item={pieceItem(p.photo)} className="tile">
                 <Print photo={ph} width={W} priority={i < 2} sizes={`(min-width: 1024px) ${W}px, (min-width: 768px) 246px, 46vw`} />
                 <span className="caption flex flex-wrap justify-between gap-x-3">
                   <span>
                     {ph.caption}
                     {date ? <span className="block">{date}</span> : null}
                   </span>
-                  <span className="tile-cta" aria-hidden="true">Hold it</span>
+                  <span className="tile-cta">Hold it</span>
                 </span>
               </HoldButton>
             </li>

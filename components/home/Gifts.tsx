@@ -10,7 +10,7 @@ const W = 320;
 export function Gifts() {
   return (
     <SeasonGate>
-      <section id={seasonal.id} aria-labelledby="gifts-title" className="wrap section grid-12 gap-y-8 pt-0!">
+      <section id={seasonal.id} aria-labelledby="gifts-title" className="wrap section defer-render defer-gifts grid-12 gap-y-8 pt-0!">
         <div className="lg:col-span-5 lg:self-center">
           <h2 id="gifts-title" className="type-h2">{seasonal.heading}</h2>
           <p className="type-lede mt-4 measure">{seasonal.copy}</p>
