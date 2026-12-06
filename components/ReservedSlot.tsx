@@ -16,7 +16,7 @@ export function ReservedSlot({ label, className = '', style, children }: Props) 
       className={`relative overflow-hidden rounded-card border border-sage-plaque bg-paper-deep ${className}`}
       style={style}
     >
-      <Wordmark className="pointer-events-none absolute -right-3 -bottom-4 h-16 w-auto text-sage-ink opacity-[0.12]" title="" />
+      <Wordmark className="pointer-events-none absolute right-3 bottom-2 h-14 w-auto text-sage-ink opacity-[0.12]" title="" />
       <div className="relative flex h-full flex-col justify-center gap-1 p-5">
         <p className="type-small text-ink-soft">{label}</p>
         {children}

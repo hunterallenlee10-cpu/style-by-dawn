@@ -12,7 +12,7 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - [x] Phase 3: Remaining home sections in page order, the dialog and the hours function.
 - [x] Phase 4: Inner pages: `/new`, `/visit`, `/meet-dawn`, the 404 page.
 - [x] Phase 5: Polish and QA: reveals, view transitions, the section 6 checklist, `npm run check` in both modes.
-- [ ] Phase 6: Reviews, Lighthouse, header check, final fixes, hand-back.
+- [x] Phase 6: Reviews, Lighthouse, header check, final fixes, hand-back.
 
 ## Section 6 checklist
 - [x] Every image has width and height (check item 4 on every page). CLS 0 to 0.004 on all four pages (Lighthouse mobile, both modes).
@@ -125,3 +125,5 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - Headers (curl -sI on the production server): demo sends `X-Robots-Tag: noindex, nofollow` on /, an image, robots.txt, sitemap.xml (404), llms.txt (404) and a 404 page. Live (QA build with `NEXT_PUBLIC_SITE_URL=https://style-by-dawn.vercel.app`) sends no X-Robots-Tag on any of them; sitemap.xml and llms.txt return 200.
 - `npm run check`: demo 162 of 162. `npm run check -- --live`: 165 of 166; the one failure is the live guard refusing the five DRAFT facts, as it should.
 - Before and after, home at 375x667 (phone emulation, same script against the deployed site and this build): scroll length 10,283px to 7,459px; JS at load 183 KB to 176 KB transferred (11 files to 9); requests at load 20 to 24 (the first rail prints and two font files now load up front); after scrolling the whole page 38 requests and 740 KB to 42 requests and 702 KB.
+- Rescore after the review 2 fixes (a third fresh juror, same brief, no fact audit): design 7.0, usability 7.0, creativity 7.5, content 7.5, weighted 7.2. It found a real bug: the rail's "Next look" did nothing at 1024 to 1440 (Chrome returned the unresolved `max()` scroll padding, which parsed as NaN). Fixed (positions now measured from the first print; verified at 1024, 1280, 1440), plus: the Stiffany "Step 2: add the coat" caption spacing, focus moves to the map when it loads, closed day chips are dashed so they read as unavailable, the reserved slots' wordmark no longer clips, the dialog footer hides on the desktop message step (the number is already there), and the phone menu shows the wordmark. Demo check 162 of 162; screenshots in screenshots/phase6b, viewed.
+- Not reaching 8.0: what keeps the jurors near 7 is mostly what the brief fixes on purpose: prints capped at half their file width (the photos are phone shots), two occasion panels that link instead of repeating a photo, the reserved slots for Dawn's photo and Google link, sms links on desktop, the five-chip size list and the auto Stiffany reveal. Those need Dawn's photos and answers, not code.

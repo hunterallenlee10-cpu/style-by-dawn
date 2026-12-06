@@ -7,6 +7,7 @@ import { business, mapsDirectionsUrl } from '@/content/facts';
 import { useHold } from './hold/HoldProvider';
 import { navLinks } from './nav';
 import { StatusText } from './ShopStatus';
+import { Wordmark } from './Wordmark';
 
 const icon = { 'aria-hidden': true, className: 'size-5 shrink-0 text-sage-ink', strokeWidth: 1.5 } as const;
 
@@ -71,7 +72,8 @@ export function MobileMenu({ pathname }: { pathname: string }) {
         }}
       >
         <div className="flex h-full flex-col px-[var(--pad)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <div className="flex h-14 items-center justify-end">
+          <div className="flex h-14 items-center justify-between">
+            <Wordmark className="h-10 w-auto text-ink" title="" />
             <button type="button" onClick={close} className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-pill px-3 font-semibold">
               <X aria-hidden="true" className="size-5" strokeWidth={1.5} />
               Close

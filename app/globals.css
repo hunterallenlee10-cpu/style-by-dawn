@@ -313,7 +313,8 @@
   .chip:disabled,
   .chip[aria-disabled='true'] {
     background: var(--color-paper-deep);
-    border-color: var(--color-line-strong);
+    border-color: var(--color-line);
+    border-style: dashed;
     color: var(--color-ink-soft);
     cursor: not-allowed;
     transform: none;

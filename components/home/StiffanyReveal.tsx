@@ -74,7 +74,7 @@ export function StiffanyReveal() {
       <figcaption className="caption mt-3 grid grid-cols-2 items-center gap-4">
         <span><b>Step 1:</b> the dress</span>
         <span className="flex flex-wrap items-center gap-x-3">
-          {revealed ? <b>Ready to head out</b> : <><b>Step 2:</b> add the coat</>}
+          {revealed ? <b>Ready to head out</b> : <span><b>Step 2:</b> add the coat</span>}
           {revealed ? (
             <button ref={startOver} type="button" onClick={reset} className="link tap min-h-11 font-semibold">
               Start over

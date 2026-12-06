@@ -308,7 +308,7 @@ export default function HoldDialog({ open, item: initial, onClose }: { open: boo
           </div>
         </div>
 
-        <footer className="shrink-0 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] type-small text-ink-soft sm:px-7">
+        <footer hidden={step === 4 && !touch} className="shrink-0 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] type-small text-ink-soft sm:px-7">
           Rather talk? Call or text{' '}
           <a href={business.phoneHref} className="link tap">
             {business.phoneDisplay}

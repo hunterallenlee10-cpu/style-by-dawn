@@ -36,8 +36,9 @@ export function Rail() {
     const el = scroller.current;
     if (!el) return;
     const items = [...el.querySelectorAll<HTMLElement>('[data-rail-item]')];
-    const pad = parseFloat(getComputedStyle(el).scrollPaddingLeft) || 0;
-    const lefts = items.map((i) => i.offsetLeft - pad);
+    // Positions relative to the first print, which rests at scrollLeft 0. (Reading scroll-padding back
+    // is unreliable: Chrome can return the unresolved max() expression, which parses as NaN.)
+    const lefts = items.map((i) => i.offsetLeft - items[0].offsetLeft);
     const now = el.scrollLeft;
     const target = dir === 1 ? lefts.find((l) => l > now + 4) : [...lefts].reverse().find((l) => l < now - 4);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Map, MapPin } from 'lucide-react';
 import { appleMapsUrl, business, mapsEmbedUrl, mapsPlaceUrl } from '@/content/facts';
 
@@ -10,6 +10,11 @@ const icon = { 'aria-hidden': true, className: 'size-4', strokeWidth: 1.5 } as c
 // "Show the map here" is pressed; the map then fills the same fixed 16:10 box, so nothing moves.
 export function MapCard() {
   const [show, setShow] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  // The button goes away when the map appears, so focus moves to the map instead of falling to the page
+  useEffect(() => {
+    if (show) frame.current?.focus({ preventScroll: true });
+  }, [show]);
   return (
     <section aria-labelledby="map-title" className="grid-12 gap-y-6 rounded-card bg-sage-tint p-5 sm:p-8 lg:p-10">
       <div className="lg:col-span-5 lg:self-center">
@@ -28,6 +33,7 @@ export function MapCard() {
         <div className="aspect-[16/10] w-full overflow-hidden rounded-[6px] border border-line-strong bg-paper-deep">
           {show ? (
             <iframe
+              ref={frame}
               title={`Map of ${business.name} at ${business.addressLine}`}
               src={mapsEmbedUrl}
               loading="lazy"
