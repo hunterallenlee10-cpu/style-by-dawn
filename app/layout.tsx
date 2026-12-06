@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans, Libre_Caslon_Display } from 'next/font/google';
 import { ViewTransition } from 'react';
 import { Analytics } from '@vercel/analytics/next';
+import { Footer } from '@/components/Footer';
+import { Header } from '@/components/Header';
+import { HoldProvider } from '@/components/hold/HoldProvider';
+import { MobileBar } from '@/components/MobileBar';
 import { business } from '@/content/facts';
 import { ogImage } from '@/lib/seo';
 import { IS_LIVE, SITE_URL } from '@/lib/site';
@@ -32,11 +36,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: jsFlag }} />
       </head>
       <body>
-        <ViewTransition>
-          <main id="main" tabIndex={-1} className="outline-none">
-            {children}
-          </main>
-        </ViewTransition>
+        <div id="top" />
+        <a href="#main" className="skip-link">Skip to content</a>
+        <HoldProvider>
+          <Header />
+          <ViewTransition>
+            <main id="main" tabIndex={-1} className="outline-none">
+              {children}
+            </main>
+          </ViewTransition>
+          <Footer />
+          <MobileBar />
+        </HoldProvider>
         {process.env.VERCEL === '1' && <Analytics />}
       </body>
     </html>
