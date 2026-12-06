@@ -34,7 +34,7 @@ export function Footer() {
             <a href={`mailto:${business.email}`} className="link tap">{business.email}</a>
           </p>
         </div>
-        <div className="grid gap-10 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-4 lg:gap-6">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:col-span-8 lg:grid-cols-4 lg:gap-6">
           <Col label="Visit">
             <address className="not-italic text-on-dark-soft">
               Inside {business.market}

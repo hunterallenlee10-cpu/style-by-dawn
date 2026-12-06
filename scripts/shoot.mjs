@@ -49,14 +49,14 @@ for (const [w, h] of [[1440, 800], [375, 667]]) {
       await page.waitForTimeout(300);
     }
     // dialog, every step, opened from the generic button
-    await page.locator('[data-hold-open]').first().click();
+    await page.locator(w < 768 ? '.mobile-bar [data-hold-open]' : 'header [data-hold-open]').first().click();
     await page.waitForSelector('dialog[open]');
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${out}/dialog-1-${w}.png` });
     await page.locator('dialog[open] .chip').nth(1).click();
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${out}/dialog-2-${w}.png` });
-    await page.locator('dialog[open] .chip', { hasText: 'M' }).first().click();
+    await page.locator('dialog[open] .chip', { hasText: /^M$/ }).first().click();
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${out}/dialog-3-${w}.png` });
     await page.locator('dialog[open] [data-next]').click();

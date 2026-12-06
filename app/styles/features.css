@@ -1,0 +1,380 @@
+/* Feature blocks: motion, dialog, header, menu, bar, rail and the home sections. Unlayered, imported by globals.css. */
+
+/* Section reveals: CSS only, photos and secondary blocks only, never in the first viewport */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0.6;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Page crossfade, header excluded (it sits outside the ViewTransition) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* "Hold it for me" dialog: one fixed frame. Desktop 560 x min(600px, 90dvh), phone bottom sheet 88dvh. */
+.hold-dialog {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 100%;
+  height: 88dvh;
+  max-height: 88dvh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .hold-dialog {
+    margin: auto;
+    width: 560px;
+    height: min(600px, 90dvh);
+    max-height: min(600px, 90dvh);
+    border-radius: var(--radius-card);
+  }
+}
+.hold-dialog::backdrop {
+  background: rgb(42 33 29 / 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hold-dialog[open] {
+    animation: sheet-in 420ms var(--ease-out-soft);
+  }
+  .hold-dialog[open]::backdrop {
+    animation: fade-in 420ms var(--ease-out-soft);
+  }
+  .hold-step {
+    animation: fade-in 220ms var(--ease-out-soft);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+  .hold-dialog[open] {
+    animation: pop-in 420ms var(--ease-out-soft);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+}
+
+/* Header: shrinks 72 to 64 with a transform once the page scrolls, so nothing below it moves */
+.site-header {
+  transition: transform 220ms var(--ease-out-soft);
+}
+.site-header-inner {
+  transition: transform 220ms var(--ease-out-soft);
+}
+@media (min-width: 768px) {
+  .site-header[data-scrolled] {
+    transform: translateY(-8px);
+  }
+  .site-header[data-scrolled] .site-header-inner {
+    transform: translateY(4px);
+  }
+}
+.nav-link {
+  position: relative;
+}
+.nav-link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-berry);
+}
+
+/* Phone menu: a full-height panel */
+.menu-panel {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  border: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.menu-panel::backdrop {
+  background: rgb(42 33 29 / 0.3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-panel[open] {
+    animation: fade-in 220ms var(--ease-out-soft);
+  }
+}
+
+/* Phone sticky bar */
+.mobile-bar {
+  transition: transform 220ms var(--ease-out-soft);
+}
+.mobile-bar[data-hidden],
+html[data-overlay] .mobile-bar {
+  transform: translateY(110%);
+}
+
+/* Lookbook rail (BUILD-SPEC 5.2) */
+.rail {
+  --rail-pad: max(var(--pad), calc((100% - 1240px) / 2));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding-inline: var(--rail-pad);
+  scroll-padding-inline: var(--rail-pad);
+  scrollbar-width: none;
+  scroll-timeline: --rail x;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail-scope {
+  timeline-scope: --rail;
+}
+.rail-item {
+  flex: none;
+  width: var(--w-p);
+  scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+  .rail-item {
+    width: var(--w-d);
+  }
+}
+.rail-print {
+  transform: rotate(var(--tilt));
+  transition: transform 220ms var(--ease-out-soft);
+}
+.rail-link:hover .rail-print,
+.rail-link:focus-visible .rail-print {
+  transform: translateY(-2px) rotate(0deg);
+}
+.rail img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+@media (pointer: fine) {
+  .rail {
+    cursor: grab;
+  }
+  .rail[data-dragging] {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+}
+.rail-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .rail-progress {
+    display: block;
+  }
+  .rail-progress span {
+    transform-origin: left;
+    animation: grow linear both;
+    animation-timeline: --rail;
+    animation-duration: auto !important;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0.1);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-link:hover .rail-print,
+  .rail-link:focus-visible .rail-print {
+    transform: rotate(var(--tilt));
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* Stiffany's veil: the coat half of the diptych, from the seam, stopping above the watermark */
+.stiffany-veil {
+  top: 8px;
+  right: 8px;
+  left: calc(8px + (100% - 16px) * 0.5);
+  bottom: calc(8px + (100% - 16px) * 0.135);
+  border-left: 1px solid var(--color-line);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 700ms var(--ease-in-out-soft);
+}
+.stiffany-veil[data-revealed] {
+  clip-path: inset(0 0 0 100%);
+}
+
+.stiffany-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'head' 'photo' 'quote';
+  row-gap: 1.5rem;
+  column-gap: 24px;
+}
+@media (min-width: 1024px) {
+  .stiffany-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      'head head head head head . photo photo photo photo photo photo'
+      'quote quote quote quote quote . photo photo photo photo photo photo';
+    grid-template-rows: auto 1fr;
+    row-gap: 2rem;
+    align-items: start;
+  }
+}
+
+/* Occasion tabs: padded scroller on phones with a trailing fade only */
+.tabs-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+  scroll-padding-inline: var(--pad);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .tabs-scroll {
+    margin-inline: 0;
+    padding-inline: 0;
+    mask-image: none;
+  }
+}
+.js .tab-panels {
+  display: grid;
+}
+.js .tab-panel {
+  grid-area: 1 / 1;
+}
+.js .tab-panel:not([data-active]) {
+  visibility: hidden;
+}
+html:not(.js) .tab-panel + .tab-panel {
+  margin-top: 3rem;
+}
+@media (min-width: 1024px) {
+  .occ-aside {
+    margin-top: -72px; /* top aligned with the tablist: 52px tabs plus the 20px gap */
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .tab-panel[data-active] {
+    animation: fade-in 220ms var(--ease-out-soft);
+  }
+}
+
+/* New in: a contact sheet. Two columns on phones, three on tablets, two rows of three true-size prints on desktop */
+.contact-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .contact-sheet {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .contact-sheet {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 1040px; /* two rows of three at these widths */
+    gap: 32px 16px;
+  }
+  .contact-sheet > li {
+    width: var(--w);
+  }
+}
+
+/* Gifts: prints side by side on desktop, a short snap row on phones */
+.gift-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+  scroll-padding-inline: var(--pad);
+}
+.gift-row > li {
+  flex: 0 0 auto;
+  width: 218px;
+  scroll-snap-align: start;
+}
+@media (min-width: 1024px) {
+  .gift-row {
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    justify-content: flex-end;
+  }
+  .gift-row > li {
+    width: 338px;
+  }
+}

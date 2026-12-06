@@ -9,7 +9,7 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 ## Phases (BUILD-SPEC section 10)
 - [x] Phase 1: Foundations. Facts and content files, photo manifest, `@theme` tokens, type scale, `Print` and `ReservedSlot`, the mode switch, the private `/palette` route.
 - [x] Phase 2: Header, home hero and lookbook rail, mobile sticky bar. First viewport at 375x667 and 1440x800.
-- [ ] Phase 3: Remaining home sections in page order, the dialog and the hours function.
+- [x] Phase 3: Remaining home sections in page order, the dialog and the hours function.
 - [ ] Phase 4: Inner pages: `/new`, `/visit`, `/meet-dawn`, the 404 page.
 - [ ] Phase 5: Polish and QA: reveals, view transitions, the section 6 checklist, `npm run check` in both modes.
 - [ ] Phase 6: Reviews, Lighthouse, header check, final fixes, hand-back.
@@ -35,3 +35,17 @@ The brief is `BUILD-SPEC.md`. The log of the previous build is kept in `docs/pre
 - Rail: six true-size prints (240px tall on desktop, 212px on phones, all well under printMax), fixed tilts from the content file, native scroll with snap, prev and next, mouse-only drag with a 6px threshold, scroll-timeline progress line. String lights above it.
 - Screenshots viewed (screenshots/phase2). Found and fixed: fifth print cut off with no peek of the sixth at 1440 (rail height 264 to 240); the h1 label wrapped to two lines at 375 (13px, tighter tracking on phones). First viewports: 1440x800 shows the whole rail and captions; 375x667 shows 212px of photo.
 - Hold dialog written now because the hero buttons open it: fixed 560 x min(600px, 90dvh) frame, bottom sheet at 88dvh on phones, three segments that match the counter.
+
+### Phase 3: home sections, dialog, hours
+- Page order: hero, proof strip, Stiffany (sage-tint), "Where are you headed?", "New on the racks.", gifts, "What shoppers say." (paper-deep), FAQ, closing band (pine) into the footer. No caps labels outside the three allowed places.
+- Photos on home, none twice: rail 04 06 05 08 11 18; Stiffany 03; tabs 07 14 09 (Dinner out links to Stiffany above, Holiday season links to the gifts below and shows 15 again only once the gifts module has left); New in 12 10 17 21 19 20; gifts 15 16; closing band 01.
+- Stiffany: static diptych without JS; with JS the coat half is veiled from the seam and stops above the watermark; "Add the coat" or scroll into the centre reveals it once; reduced motion skips the wipe.
+- Occasion tabs: real tablist (arrows, Home, End, roving tabindex), every tab an anchor to its panel. With JS the panels share one grid cell, so switching never moves the page (all five measure the same height). Without JS all five stack and show. Rail links select the matching tab and scroll the section heading into view.
+- New in: a contact sheet, two rows of three at 320px tall on desktop, two columns on phones. Each tile is one button that opens the dialog with the piece chosen.
+- Gifts: `content/seasonal.ts` `showUntil` (1 Jan 2027); a client gate removes it after that date.
+- Kind words: Jessica's second paragraph, De'Lores, AnnMarie (no date), Facebook link, demo reserved slot for the Google link.
+- FAQ: native details. Sizes, cost and online answers state nothing unconfirmed (they point to a text). The second shop question is DRAFT and absent in live mode. FAQPage JSON-LD in live mode holds only the two fully factual answers (where, hours).
+- Removed an unsourced line I had written ("Dawn answers her own phone") from the proof strip.
+- Screenshots viewed (screenshots/phase3, every dialog step and the menu). Fixed: Stiffany text now top-aligned with the photo; the New in sheet wrapped unevenly (now flex rows of three); a blank paper strip under the footer on phones (the strip the hidden bar leaves is now pine); home at 375 was 8,081px, now 7,434px (section padding 48px on phones, footer columns two-up, smaller phone prints in gifts and tabs, the call link shortened to "Call" on phones); rail clicks used to land with the heading hidden.
+- Checked: no console errors, no horizontal overflow at 320 to 1440, no-JS shows all panels and both Stiffany photos.
+- `app/globals.css` passed 500 lines; feature blocks moved to `app/styles/features.css` (screenshot identical).
